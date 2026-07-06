@@ -28,7 +28,7 @@ input::placeholder{color:rgba(255,240,220,.35)}
 
     <div style="position:absolute;inset:0;display:flex;flex-direction:column">
       <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 26px 0;color:rgba(255,240,220,.85);font:600 14px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;flex:none">
-        <span>12:04</span>
+        <span>{{ clock }}</span>
         <span style="display:flex;align-items:center;gap:6px">
           <span style="display:flex;align-items:flex-end;gap:2px"><i style="width:3px;height:4px;background:rgba(255,240,220,.85);border-radius:1px;display:block"></i><i style="width:3px;height:7px;background:rgba(255,240,220,.85);border-radius:1px;display:block"></i><i style="width:3px;height:10px;background:rgba(255,240,220,.85);border-radius:1px;display:block"></i></span>
           <span style="width:23px;height:11px;border:1.5px solid rgba(255,240,220,.85);border-radius:3.5px;display:flex;padding:1.5px"><i style="width:30%;background:rgba(255,240,220,.85);border-radius:1.5px;display:block"></i></span>
@@ -79,8 +79,11 @@ input::placeholder{color:rgba(255,240,220,.35)}
               <span style="font:500 13px 'Space Grotesk',sans-serif;color:#ff9fc4">{{ night.detail }}</span>
             </div>
           </sc-for>
+          <sc-if value="{{ noHistory }}" hint-placeholder-val="{{ false }}">
+            <div style="padding:16px 0;font:400 13px 'Space Grotesk',sans-serif;color:rgba(255,240,220,.35)">No nights on record yet — start a session and it lands here.</div>
+          </sc-if>
         </div>
-        <div style="padding:16px 28px 26px;text-align:center;font:500 11px 'Space Grotesk',sans-serif;color:rgba(255,240,220,.35);letter-spacing:.2em;text-transform:uppercase;flex:none">#beer-bot · The Boys</div>
+        <div style="padding:16px 28px 26px;text-align:center;font:500 11px 'Space Grotesk',sans-serif;color:rgba(255,240,220,.35);letter-spacing:.2em;text-transform:uppercase;flex:none">{{ footerLabel }}</div>
       </div>
       </sc-if>
 
@@ -135,8 +138,9 @@ input::placeholder{color:rgba(255,240,220,.35)}
           <div style="display:flex;gap:9px;margin-top:10px">
             <button onClick="{{ logWater }}" style-active="transform:scale(.97);filter:brightness(1.35)" style="flex:1;display:flex;align-items:center;justify-content:center;gap:7px;border:1.5px solid rgba(77,216,255,.55);border-radius:14px;padding:12px;background:rgba(12,7,20,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font:600 13px 'Space Grotesk',sans-serif;color:#4dd8ff;cursor:pointer"><i class="ph ph-drop" style="font-size:16px"></i>{{ waterLabel }}</button>
             <button onClick="{{ togglePhoto }}" style-active="transform:scale(.97);filter:brightness(1.35)" style="flex:1;display:flex;align-items:center;justify-content:center;gap:7px;border:1.5px solid {{ photoBorder }};border-radius:14px;padding:12px;background:rgba(12,7,20,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font:600 13px 'Space Grotesk',sans-serif;color:{{ photoColor }};cursor:pointer"><i class="ph ph-camera" style="font-size:16px"></i>{{ photoLabel }}</button>
+            <input id="ontap-photo-input" type="file" accept="image/*" capture="environment" onChange="{{ onPhotoPick }}" style="display:none">
           </div>
-          <div style="margin-top:12px;text-align:center;font:700 10.5px 'Space Grotesk',sans-serif;color:{{ footerInk }};letter-spacing:.2em;text-transform:uppercase">#beer-bot · The Boys</div>
+          <div style="margin-top:12px;text-align:center;font:700 10.5px 'Space Grotesk',sans-serif;color:{{ footerInk }};letter-spacing:.2em;text-transform:uppercase">{{ footerLabel }}</div>
         </div>
       </div>
       </sc-if>
@@ -207,20 +211,58 @@ input::placeholder{color:rgba(255,240,220,.35)}
           </div>
           <div style="font:400 11.5px/1.5 'Space Grotesk',sans-serif;color:rgba(255,159,196,.55);margin-top:10px">BAC is a rough Widmark estimate — never use it to decide whether to drive.</div>
           <div style="font:700 10.5px 'Space Grotesk',sans-serif;color:#ffae1a;letter-spacing:.22em;text-transform:uppercase;padding:24px 2px 8px">Discord servers</div>
-          <div style="display:flex;align-items:center;justify-content:space-between;border:1.5px solid rgba(255,174,26,.5);border-radius:14px;padding:13px 15px">
+          <sc-for list="{{ serverRows }}" as="sv" hint-placeholder-count="1">
+          <div style="display:flex;align-items:center;justify-content:space-between;border:1.5px solid {{ sv.cardBorder }};border-radius:14px;padding:13px 15px;margin-bottom:8px">
             <div>
-              <div style="font:600 14px 'Space Grotesk',sans-serif;color:#fff3dd">The Boys</div>
-              <div style="font:400 12px 'Space Grotesk',sans-serif;color:rgba(255,240,220,.45);margin-top:2px">#beer-bot webhook</div>
+              <div style="font:600 14px 'Space Grotesk',sans-serif;color:#fff3dd">{{ sv.label }}</div>
+              <div style="font:400 12px 'Space Grotesk',sans-serif;color:rgba(255,240,220,.45);margin-top:2px">{{ sv.sub }}</div>
             </div>
-            <span style="font:600 10px 'Space Grotesk',sans-serif;color:#ffc65e;letter-spacing:.14em;border:1px solid rgba(255,174,26,.5);border-radius:50px;padding:4px 9px">ACTIVE</span>
+            <span style="display:flex;align-items:center;gap:8px">
+              <button onClick="{{ sv.toggle }}" style="font:600 10px 'Space Grotesk',sans-serif;color:{{ sv.stateColor }};letter-spacing:.14em;border:1px solid {{ sv.stateBorder }};border-radius:50px;padding:4px 9px;background:none;cursor:pointer">{{ sv.state }}</button>
+              <button onClick="{{ sv.remove }}" style="border:none;background:none;font:400 18px 'Space Grotesk',sans-serif;color:rgba(255,159,196,.7);cursor:pointer;padding:0 2px;line-height:1">×</button>
+            </span>
           </div>
-          <button style="width:100%;margin-top:10px;border:1.5px dashed rgba(255,255,255,.2);border-radius:14px;padding:13px;background:none;font:600 13px 'Space Grotesk',sans-serif;color:rgba(255,240,220,.6);cursor:pointer">+ Add Discord server</button>
+          </sc-for>
+          <sc-if value="{{ noServers }}" hint-placeholder-val="{{ false }}">
+            <div style="font:400 12.5px/1.5 'Space Grotesk',sans-serif;color:rgba(255,159,196,.6);border:1.5px dashed rgba(255,77,141,.35);border-radius:14px;padding:13px 15px">No servers linked — drinks are tracked but nothing posts to Discord.</div>
+          </sc-if>
+          <sc-if value="{{ showAddServer }}" hint-placeholder-val="{{ false }}">
+            <div style="border:1.5px solid rgba(255,174,26,.4);border-radius:14px;padding:13px;margin-top:10px">
+              <input value="{{ newServerLabel }}" onChange="{{ onNewServerLabel }}" placeholder="Server name (e.g. The Boys)" style="width:100%;box-sizing:border-box;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.14);border-radius:12px;padding:11px 13px;font:500 14px 'Space Grotesk',sans-serif;color:#fff3dd;outline:none">
+              <input value="{{ newServerHook }}" onChange="{{ onNewServerHook }}" placeholder="https://discord.com/api/webhooks/…" style="width:100%;box-sizing:border-box;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.14);border-radius:12px;padding:11px 13px;font:500 13px 'Space Grotesk',sans-serif;color:#fff3dd;outline:none;margin-top:8px">
+              <sc-if value="{{ serverErr }}" hint-placeholder-val="{{ false }}">
+                <div style="font:400 12px 'Space Grotesk',sans-serif;color:#ff9fc4;margin-top:8px">That doesn't look like a Discord webhook URL</div>
+              </sc-if>
+              <button onClick="{{ addServer }}" style-active="transform:scale(.98)" style="width:100%;margin-top:10px;border:1.5px solid rgba(255,174,26,.7);border-radius:12px;padding:11px;background:rgba(255,174,26,.08);font:600 13px 'Space Grotesk',sans-serif;color:#ffc65e;cursor:pointer">Add server</button>
+            </div>
+          </sc-if>
+          <button onClick="{{ toggleAddServer }}" style="width:100%;margin-top:10px;border:1.5px dashed rgba(255,255,255,.2);border-radius:14px;padding:13px;background:none;font:600 13px 'Space Grotesk',sans-serif;color:rgba(255,240,220,.6);cursor:pointer">{{ addServerLabel }}</button>
           <div style="font:700 10.5px 'Space Grotesk',sans-serif;color:#ffae1a;letter-spacing:.22em;text-transform:uppercase;padding:24px 2px 8px">My drinks</div>
-          <div style="display:flex;align-items:center;justify-content:space-between;border:1.5px solid rgba(255,255,255,.14);border-radius:14px;padding:13px 15px">
-            <span style="display:flex;align-items:center;gap:9px;font:600 14px 'Space Grotesk',sans-serif;color:#fff3dd"><i class="ph ph-beer-stein" style="font-size:18px;color:#ffae1a"></i>Paradise Creek Pale</span>
-            <span style="font:500 13px 'Space Grotesk',sans-serif;color:rgba(255,240,220,.45)">5.4%</span>
+          <sc-for list="{{ myDrinkRows }}" as="md" hint-placeholder-count="1">
+          <div style="display:flex;align-items:center;justify-content:space-between;border:1.5px solid rgba(255,255,255,.14);border-radius:14px;padding:13px 15px;margin-bottom:8px">
+            <span style="display:flex;align-items:center;gap:9px;font:600 14px 'Space Grotesk',sans-serif;color:#fff3dd"><i class="{{ md.icon }}" style="font-size:18px;color:{{ md.iconColor }}"></i>{{ md.name }}</span>
+            <span style="display:flex;align-items:center;gap:10px">
+              <span style="font:500 13px 'Space Grotesk',sans-serif;color:rgba(255,240,220,.45)">{{ md.abv }}</span>
+              <button onClick="{{ md.remove }}" style="border:none;background:none;font:400 18px 'Space Grotesk',sans-serif;color:rgba(255,159,196,.7);cursor:pointer;padding:0 2px;line-height:1">×</button>
+            </span>
           </div>
-          <button style="width:100%;margin-top:10px;border:1.5px dashed rgba(255,255,255,.2);border-radius:14px;padding:13px;background:none;font:600 13px 'Space Grotesk',sans-serif;color:rgba(255,240,220,.6);cursor:pointer">+ Add custom drink</button>
+          </sc-for>
+          <sc-if value="{{ noMyDrinks }}" hint-placeholder-val="{{ false }}">
+            <div style="font:400 12.5px/1.5 'Space Grotesk',sans-serif;color:rgba(255,240,220,.4);border:1.5px dashed rgba(255,255,255,.15);border-radius:14px;padding:13px 15px">Nothing saved yet — add your local pour and it shows at the top of search.</div>
+          </sc-if>
+          <sc-if value="{{ showAddDrink }}" hint-placeholder-val="{{ false }}">
+            <div style="border:1.5px solid rgba(255,174,26,.4);border-radius:14px;padding:13px;margin-top:10px">
+              <input value="{{ newDrinkName }}" onChange="{{ onNewDrinkName }}" placeholder="Drink name (e.g. Paradise Creek Pale)" style="width:100%;box-sizing:border-box;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.14);border-radius:12px;padding:11px 13px;font:500 14px 'Space Grotesk',sans-serif;color:#fff3dd;outline:none">
+              <input value="{{ newDrinkAbv }}" onChange="{{ onNewDrinkAbv }}" placeholder="ABV % (e.g. 5.4)" inputMode="decimal" style="width:100%;box-sizing:border-box;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.14);border-radius:12px;padding:11px 13px;font:500 14px 'Space Grotesk',sans-serif;color:#fff3dd;outline:none;margin-top:8px">
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+                <sc-for list="{{ drinkTypes }}" as="dt" hint-placeholder-count="6">
+                  <button onClick="{{ dt.pick }}" style="border:1.5px solid rgba(255,255,255,.14);border-radius:50px;padding:7px 12px;background:{{ dt.bg }};font:600 12px 'Space Grotesk',sans-serif;color:{{ dt.color }};cursor:pointer">{{ dt.label }}</button>
+                </sc-for>
+              </div>
+              <button onClick="{{ addDrink }}" style-active="transform:scale(.98)" style="width:100%;margin-top:10px;border:1.5px solid rgba(255,174,26,.7);border-radius:12px;padding:11px;background:rgba(255,174,26,.08);font:600 13px 'Space Grotesk',sans-serif;color:#ffc65e;cursor:pointer">Save drink</button>
+            </div>
+          </sc-if>
+          <button onClick="{{ toggleAddDrink }}" style="width:100%;margin-top:10px;border:1.5px dashed rgba(255,255,255,.2);border-radius:14px;padding:13px;background:none;font:600 13px 'Space Grotesk',sans-serif;color:rgba(255,240,220,.6);cursor:pointer">{{ addDrinkLabel }}</button>
           <div style="font:700 10.5px 'Space Grotesk',sans-serif;color:#ffae1a;letter-spacing:.22em;text-transform:uppercase;padding:24px 2px 8px">Session</div>
           <button onClick="{{ toggleNa }}" style-active="transform:scale(.98)" style="width:100%;display:flex;align-items:center;justify-content:space-between;border:1.5px solid {{ naBorder }};border-radius:14px;padding:13px 15px;background:none;cursor:pointer">
             <span style="font:600 14px 'Space Grotesk',sans-serif;color:#fff3dd">Sober session mode</span>
@@ -259,7 +301,7 @@ input::placeholder{color:rgba(255,240,220,.35)}
           <div style="font:700 17px 'Space Grotesk',sans-serif;color:#fff3dd">{{ pendingName }}</div>
           <div style="font:500 11px 'Space Grotesk',sans-serif;color:rgba(255,240,220,.45);letter-spacing:.22em;text-transform:uppercase;margin-top:4px">Choose your pour</div>
           <div style="border-left:3px solid #ffae1a;background:rgba(255,255,255,.045);border-radius:8px;padding:10px 12px;margin-top:14px">
-            <div style="display:flex;align-items:center;gap:7px"><span style="width:19px;height:19px;border-radius:50%;background:#ffae1a;display:inline-flex;align-items:center;justify-content:center"><i class="ph ph-robot" style="font-size:12px;color:#241300"></i></span><span style="font:700 12.5px 'Space Grotesk',sans-serif;color:#fff3dd">BeerBot</span><span style="font:500 10.5px 'Space Grotesk',sans-serif;color:rgba(255,240,220,.4)">→ #beer-bot</span></div>
+            <div style="display:flex;align-items:center;gap:7px"><span style="width:19px;height:19px;border-radius:50%;background:#ffae1a;display:inline-flex;align-items:center;justify-content:center"><i class="ph ph-robot" style="font-size:12px;color:#241300"></i></span><span style="font:700 12.5px 'Space Grotesk',sans-serif;color:#fff3dd">BeerBot</span><span style="font:500 10.5px 'Space Grotesk',sans-serif;color:rgba(255,240,220,.4)">→ {{ previewChannel }}</span></div>
             <div style="font:400 13px/1.5 'Space Grotesk',sans-serif;color:rgba(255,240,220,.85);margin-top:6px">{{ previewText }}</div>
           </div>
           <div style="display:flex;flex-direction:column;gap:9px;margin-top:16px">
@@ -296,9 +338,21 @@ class Component extends DCLogic {
     screen: 'setup',
     setupName: '',
     setupHook: '',
+    servers: [],         // [{ label, hook, on }] — every drink/recap posts to all enabled hooks
+    myDrinks: [],        // [{ name, emoji, abv }] — user's custom drinks, searchable
+    showAddServer: false,
+    newServerLabel: '',
+    newServerHook: '',
+    serverErr: false,
+    showAddDrink: false,
+    newDrinkName: '',
+    newDrinkAbv: '',
+    newDrinkType: '🍺',
+    configured: false,
     testState: false,
     toast: null,
     session: [],
+    postedCount: 0,   // drink posts that actually reached Discord
     query: '',
     userName: 'Alex',
     weightLb: '180',
@@ -310,10 +364,7 @@ class Component extends DCLogic {
     naMode: false,
     summary: null,
     summaryPosted: false,
-    history: [
-      { label: 'Fri, Jun 27', detail: '5 drinks · 4 posts' },
-      { label: 'Sat, Jun 21', detail: '3 drinks · 3 posts' }
-    ]
+    history: []
   };
 
   _db() {
@@ -365,13 +416,151 @@ class Component extends DCLogic {
     return vol * (d.abv / 100) / 0.6;
   }
 
+  // POST a message to every enabled Discord server (or one explicit URL for the
+  // setup test). Resolves if at least one server accepted the post; rejects only
+  // when all fail. Optionally attaches a photo: multipart straight to Discord,
+  // or base64 JSON through the Netlify proxy (which rebuilds the multipart).
+  _postToDiscord(content, urlOverride, photoBlob) {
+    const targets = urlOverride
+      ? [String(urlOverride).trim()]
+      : (this.state.servers || []).filter(sv => sv.on && sv.hook).map(sv => sv.hook.trim());
+    if (!targets.length) return Promise.reject(new Error('no-webhook'));
+
+    const sendJson = (url, body) => fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    }).then(res => { if (!res.ok) throw new Error('discord-status-' + res.status); return res; });
+
+    const one = (url) => {
+      if (photoBlob && !url.startsWith('/')) {
+        // direct webhook: Discord accepts multipart with payload_json + files[n]
+        const fd = new FormData();
+        fd.append('payload_json', JSON.stringify({ username: 'BeerBot', content: content }));
+        fd.append('files[0]', photoBlob, 'photo.jpg');
+        return fetch(url, { method: 'POST', body: fd })
+          .then(res => { if (!res.ok) throw new Error('discord-status-' + res.status); return res; });
+      }
+      if (photoBlob && url.startsWith('/')) {
+        // proxy path: functions can't take multipart easily — ship base64 JSON
+        return this._blobToB64(photoBlob).then(b64 =>
+          sendJson(url, { username: 'BeerBot', content: content, photo: { name: 'photo.jpg', type: photoBlob.type || 'image/jpeg', data: b64 } }));
+      }
+      return sendJson(url, { username: 'BeerBot', content: content });
+    };
+
+    return Promise.allSettled(targets.map(one)).then(results => {
+      if (results.some(r => r.status === 'fulfilled')) return results;
+      throw new Error('all-servers-failed');
+    });
+  }
+
+  _blobToB64(blob) {
+    return new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(String(r.result).split(',')[1] || '');
+      r.onerror = () => reject(new Error('read-failed'));
+      r.readAsDataURL(blob);
+    });
+  }
+
+  // Phone photos run 3-8MB; Discord and the proxy both prefer small. Downscale
+  // to <=1600px JPEG. Falls back to the original file on any failure.
+  _shrinkPhoto(file) {
+    return new Promise((resolve) => {
+      try {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          const MAX = 1600;
+          const sc = Math.min(1, MAX / Math.max(img.width, img.height));
+          if (sc >= 1) { URL.revokeObjectURL(url); resolve(file); return; }
+          const cv = document.createElement('canvas');
+          cv.width = Math.round(img.width * sc);
+          cv.height = Math.round(img.height * sc);
+          cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+          cv.toBlob(b => { URL.revokeObjectURL(url); resolve(b || file); }, 'image/jpeg', 0.85);
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); resolve(file); };
+        img.src = url;
+      } catch (e) { resolve(file); }
+    });
+  }
+
+  // ── persistence: snapshot durable state so a refresh never loses the night ──
+  _persist() {
+    const s = this.state;
+    try {
+      localStorage.setItem('ontap_v1', JSON.stringify({
+        servers: s.servers, myDrinks: s.myDrinks,
+        userName: s.userName, weightLb: s.weightLb, bodyR: s.bodyR,
+        naMode: s.naMode, history: s.history, configured: s.configured,
+        session: s.session, waters: s.waters, postedCount: s.postedCount,
+        sessionStart: s.sessionStart
+      }));
+    } catch (e) { /* private mode / quota — app still works, just won't survive refresh */ }
+  }
+
+  setState(update, cb) {
+    super.setState(update, cb);
+    this._persist();
+  }
+
   componentDidMount() {
+    // Restore saved state. Guard on the setup screen so a runtime logic-swap
+    // (which re-fires didMount with state carried over) can't yank the user
+    // off a live session back to home.
+    if (this.state.screen === 'setup') {
+      let saved = null;
+      try {
+        saved = JSON.parse(localStorage.getItem('ontap_v1') || 'null');
+        if (!saved) {
+          // migrate from the oldest two-key format
+          const oldHook = localStorage.getItem('ontap_hook');
+          if (oldHook) saved = { hook: oldHook, userName: localStorage.getItem('ontap_name') || 'Alex', configured: true };
+        }
+      } catch (e) { saved = null; }
+      // migrate single-hook snapshots to the servers array
+      const servers = saved
+        ? (saved.servers || (saved.hook ? [{ label: 'The Boys', hook: saved.hook, on: true }] : []))
+        : [];
+      if (saved && servers.length) {
+        const FRESH = 12 * 3600000; // resume a session only if it started <12h ago
+        const live = saved.sessionStart && (Date.now() - saved.sessionStart < FRESH) && (saved.session || []).length + (saved.waters || 0) > 0;
+        this.setState({
+          servers: servers,
+          myDrinks: saved.myDrinks || [],
+          setupHook: servers[0].hook,
+          configured: true,
+          userName: saved.userName || 'Alex',
+          weightLb: saved.weightLb || '180',
+          bodyR: saved.bodyR || 0.68,
+          naMode: !!saved.naMode,
+          history: saved.history || [],
+          session: live ? saved.session : [],
+          waters: live ? saved.waters || 0 : 0,
+          postedCount: live ? saved.postedCount || 0 : 0,
+          sessionStart: live ? saved.sessionStart : null,
+          screen: live ? 'tracker' : 'home'
+        });
+      }
+    }
+
     // BAC decays with time — refresh the estimate every 30s
     this._tick = setInterval(() => this.forceUpdate(), 30000);
     // load the full 2,350-drink database extracted from the original app
     import('./drinks-db.js').then(m => {
       const POP = new Set(['Budweiser', 'Bud Light', 'Coors Light', 'Miller Lite', 'Michelob Ultra', 'Pabst Blue Ribbon', 'Rainier', 'Corona Extra', 'Corona Light', 'Modelo Especial', 'Dos Equis Lager', 'Heineken', 'Stella Artois', 'Guinness Draught', 'Guinness', 'Blue Moon Belgian White', 'Sierra Nevada Pale Ale', 'Deschutes Fresh Squeezed IPA', 'White Claw Black Cherry', 'White Claw Mango', 'Truly Wild Berry', 'High Noon Pineapple', 'Margarita', 'Old Fashioned', 'Espresso Martini', 'Mojito', 'Moscow Mule', 'Negroni', 'Aperol Spritz', "Tito's Handmade Vodka", 'Grey Goose', 'Jameson Irish Whiskey', "Jack Daniel's Old No. 7", 'Fireball Cinnamon Whisky', "Maker's Mark", 'Bulleit Bourbon', 'Casamigos Blanco', 'Don Julio Blanco', 'Hennessy VS', 'Jinro Chamisul Fresh', 'Josh Cellars Cabernet Sauvignon', 'Barefoot Pinot Grigio', 'La Marca Prosecco', 'Angry Orchard Crisp Apple', "Mike's Hard Lemonade", 'Kahlúa']);
       this._full = m.default.map(d => ({ name: d.name, emoji: d.icon, abv: d.abv, pop: POP.has(d.name) }));
+      // the source DB carries 11 exact-duplicate rows (e.g. Jägermeister twice) —
+      // dedupe by name so search never shows doubled entries
+      const seen = new Set();
+      this._full = this._full.filter(d => {
+        const k = d.name.toLowerCase();
+        if (seen.has(k)) return false;
+        seen.add(k);
+        return true;
+      });
       // classic cocktails (combined ABV) + PNW locals — the research brief's two gaps
       const extra = [
         { name: 'Negroni', emoji: '🍹', abv: 24, pop: true }, { name: 'Manhattan', emoji: '🍹', abv: 30, pop: true }, { name: 'Martini', emoji: '🍹', abv: 30, pop: true },
@@ -420,6 +609,18 @@ class Component extends DCLogic {
     });
     clearTimeout(this._toastT);
     this._toastT = setTimeout(() => this.setState({ toast: null }), 4500);
+
+    // Live-post the drink to #beer-bot. Fire-and-forget: a failed post must not
+    // break logging. NOTE: this runtime's setState applies synchronously, so
+    // state.session already includes this drink — no +1 here.
+    const uname = (this.state.userName || 'Alex').trim() || 'Alex';
+    const newTotal = this.state.session.reduce((a, d) => a + d.count, 0);
+    const withPhoto = this.state.photoNext;
+    const photoBlob = withPhoto ? this._photoBlob : null;
+    if (withPhoto) { this._photoBlob = null; this.setState({ photoNext: false }); } // photo applies to one drink
+    this._postToDiscord('🍻 ' + uname + ' logged ' + name + (size ? ' (' + size + ')' : '') + ' — drink #' + newTotal + ' tonight' + (withPhoto ? ' 📷' : ''), null, photoBlob)
+      .then(() => this.setState(st => ({ postedCount: st.postedCount + 1 })))
+      .catch(() => {});
   }
 
   renderVals() {
@@ -430,14 +631,16 @@ class Component extends DCLogic {
     const level = !live ? 4 : (total === 0 ? 5 : Math.min(97, Math.round(total * (100 / 12)) + 3));
 
     const q = s.query.trim().toLowerCase();
-    let db = this._db();
+    // custom drinks rank first in search and count as popular
+    let db = (s.myDrinks || []).map(d => ({ name: d.name, emoji: d.emoji, abv: d.abv, pop: true, mine: true })).concat(this._db());
     if (s.naMode) db = db.filter(d => (d.abv || 0) <= 0.5);
-    const matches = q ? db.filter(d => d.name.toLowerCase().includes(q)) : db.filter(d => d.pop);
-    const pop = (q ? matches.filter(d => d.pop) : matches).slice(0, q ? 10 : 8);
-    const more = q ? matches.filter(d => !d.pop).slice(0, 20) : [];
+    const matches = q ? db.filter(d => d.name.toLowerCase().includes(q)) : (s.naMode ? db : db.filter(d => d.pop));
+    // in sober mode nothing carries the pop flag, so the whole NA list is "popular"
+    const pop = (q ? matches.filter(d => s.naMode || d.pop) : matches).slice(0, q ? 10 : 8);
+    const more = q ? matches.filter(d => !s.naMode && !d.pop).slice(0, 20) : (s.naMode ? matches.slice(8, 28) : []);
     const row = d => {
       const ic = this._iconFor(d.emoji);
-      return { name: d.name, meta: (d.local ? 'PNW · ' : '') + d.abv + '%', icon: ic.cls, iconColor: ic.color, pick: () => this.setState({ pending: { name: d.name, emoji: d.emoji, abv: d.abv } }) };
+      return { name: d.name, meta: (d.mine ? 'Mine · ' : d.local ? 'PNW · ' : '') + d.abv + '%', icon: ic.cls, iconColor: ic.color, pick: () => this.setState({ pending: { name: d.name, emoji: d.emoji, abv: d.abv } }) };
     };
 
     // ── standard drinks + Widmark BAC estimate ──
@@ -513,12 +716,18 @@ class Component extends DCLogic {
         if (!t) return;
         clearTimeout(this._toastT);
         if (t.kind === 'water') this.setState(st => ({ waters: Math.max(0, st.waters - 1), toast: null }));
-        else this.setState(st => ({
-          toast: null,
-          session: st.session
-            .map(d => (d.name === t.name && (d.size || '') === (t.size || '')) ? { name: d.name, emoji: d.emoji, count: d.count - 1, std: d.std, size: d.size } : d)
-            .filter(d => d.count > 0)
-        }));
+        else {
+          this.setState(st => ({
+            toast: null,
+            session: st.session
+              .map(d => (d.name === t.name && (d.size || '') === (t.size || '')) ? { name: d.name, emoji: d.emoji, count: d.count - 1, std: d.std, size: d.size } : d)
+              .filter(d => d.count > 0)
+          }));
+          // the drink already hit the channel — post a correction so Discord matches reality
+          const uname = (this.state.userName || 'Alex').trim() || 'Alex';
+          const left = this.state.session.reduce((a, d) => a + d.count, 0);
+          this._postToDiscord('↩️ ' + uname + ' scratched that last ' + t.name + ' — ' + left + ' tonight').catch(() => {});
+        }
       },
       rideWarn: !s.naMode && bac >= 0.08,
       previewText: pend ? ('🍻 ' + ((s.userName || 'Alex').trim() || 'Alex') + ' logged ' + pend.name + ' — drink #' + (total + 1) + ' tonight' + (s.photoNext ? ' 📷' : '')) : '',
@@ -526,15 +735,54 @@ class Component extends DCLogic {
       setupName: s.setupName,
       onSetupName: e => this.setState({ setupName: e.target.value }),
       setupHook: s.setupHook,
-      onSetupHook: e => this.setState({ setupHook: e.target.value }),
-      testLabel: s.testState ? 'Test posted ✓ — check #beer-bot' : 'Send a test post',
-      testColor: s.testState ? '#4ade80' : 'rgba(255,240,220,.7)',
-      doTest: () => this.setState({ testState: true }),
-      saveSetup: () => this.setState({ configured: true, userName: this.state.setupName.trim() || 'Alex', screen: 'home' }),
+      onSetupHook: e => this.setState({ setupHook: e.target.value, testState: false }),
+      testLabel: s.testState === 'sent' ? 'Test posted ✓ — check your channel'
+        : s.testState === 'sending' ? 'Sending…'
+        : s.testState === 'error' ? 'Failed — check the webhook URL'
+        : 'Send a test post',
+      testColor: s.testState === 'sent' ? '#4ade80'
+        : s.testState === 'error' ? '#ff4d8d'
+        : 'rgba(255,240,220,.7)',
+      doTest: () => {
+        const url = (this.state.setupHook || '').trim();
+        // accept a real Discord webhook or a relative proxy path (Netlify function)
+        const valid = /^https:\/\/(ptb\.|canary\.)?discord(app)?\.com\/api\/webhooks\//.test(url) || url.startsWith('/');
+        if (!valid) { this.setState({ testState: 'error' }); return; }
+        this.setState({ testState: 'sending' });
+        const who = (this.state.setupName || '').trim() || 'a new drinker';
+        this._postToDiscord('🍻 On Tap is connected — test post from ' + who + '. Cheers!', url)
+          .then(() => this.setState({ testState: 'sent' }))
+          .catch(() => this.setState({ testState: 'error' }));
+      },
+      saveSetup: () => {
+        const url = (this.state.setupHook || '').trim();
+        const name = this.state.setupName.trim() || 'Alex';
+        const valid = /^https:\/\/(ptb\.|canary\.)?discord(app)?\.com\/api\/webhooks\//.test(url) || url.startsWith('/');
+        this.setState({
+          configured: true,
+          userName: name,
+          servers: valid ? [{ label: 'The Boys', hook: url, on: true }] : [],
+          screen: 'home'
+        });
+      },
       photoLabel: s.photoNext ? 'Photo ✓' : 'Photo',
       photoBorder: s.photoNext ? 'rgba(255,174,26,.7)' : 'rgba(255,255,255,.18)',
       photoColor: s.photoNext ? '#ffc65e' : 'rgba(255,240,220,.7)',
-      togglePhoto: () => this.setState(st => ({ photoNext: !st.photoNext })),
+      togglePhoto: () => {
+        if (this.state.photoNext) { this._photoBlob = null; this.setState({ photoNext: false }); return; }
+        const el = (typeof document !== 'undefined') && document.getElementById('ontap-photo-input');
+        if (el) el.click();
+        else this.setState({ photoNext: true }); // no DOM (tests) — marker-only fallback
+      },
+      onPhotoPick: e => {
+        const f = e.target.files && e.target.files[0];
+        e.target.value = ''; // allow re-picking the same file
+        if (!f) return;
+        this._shrinkPhoto(f).then(blob => {
+          this._photoBlob = blob;
+          this.setState({ photoNext: true });
+        });
+      },
       naState: s.naMode ? 'ON' : 'OFF',
       naBorder: s.naMode ? 'rgba(77,216,255,.6)' : 'rgba(255,255,255,.18)',
       naColor: s.naMode ? '#4dd8ff' : 'rgba(255,240,220,.5)',
@@ -544,20 +792,38 @@ class Component extends DCLogic {
       sumWaters: s.summary ? s.summary.waters : 0,
       sumTop: s.summary ? s.summary.top : '—',
       sumZone: s.summary ? s.summary.zone : '',
-      recapLabel: s.summaryPosted ? 'Recap posted ✓' : 'Post recap to Discord',
-      postRecap: () => this.setState({ summaryPosted: true }),
+      recapLabel: s.summaryPosted === true ? 'Recap posted ✓'
+        : s.summaryPosted === 'sending' ? 'Posting…'
+        : s.summaryPosted === 'error' ? 'Post failed — tap to retry'
+        : 'Post recap to Discord',
+      postRecap: () => {
+        const sm = this.state.summary;
+        if (!sm || this.state.summaryPosted === 'sending') return;
+        const name = (this.state.userName || 'Alex').trim() || 'Alex';
+        const msg = '📋 ' + name + "'s last call — " + sm.total + ' drink' + (sm.total === 1 ? '' : 's')
+          + ' · ' + sm.std + ' std · ' + sm.waters + ' water' + (sm.waters === 1 ? '' : 's')
+          + ' · top pour: ' + sm.top + ' · ' + sm.zone;
+        this.setState({ summaryPosted: 'sending' });
+        this._postToDiscord(msg)
+          .then(() => this.setState({ summaryPosted: true }))
+          .catch(() => this.setState({ summaryPosted: 'error' }));
+      },
       finishSummary: () => this.setState(st => ({
         screen: 'home',
         session: [],
         waters: 0,
+        postedCount: 0,
         photoNext: false,
         sessionStart: null,
         summary: null,
-        history: (st.summary && st.summary.total ? [{ label: 'Tonight', detail: st.summary.total + (st.summary.total === 1 ? ' drink · ' : ' drinks · ') + st.summary.total + (st.summary.total === 1 ? ' post' : ' posts') }] : []).concat(st.history)
+        history: (st.summary && st.summary.total ? [{
+          label: new Date(st.summary.when || Date.now()).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }),
+          detail: st.summary.total + (st.summary.total === 1 ? ' drink · ' : ' drinks · ') + st.summary.posts + (st.summary.posts === 1 ? ' post' : ' posts')
+        }] : []).concat(st.history)
       })),
       total: total,
       types: s.session.length,
-      posted: total,
+      posted: s.postedCount,
       noDrinks: total === 0,
       hasChips: s.session.length > 0,
       chips: s.session.map(d => {
@@ -582,7 +848,85 @@ class Component extends DCLogic {
       femaleColor: s.bodyR === 0.55 ? '#ffc65e' : 'rgba(255,240,220,.5)',
       // footer sits on liquid once the glass is ~2/3 full — switch to dark ink
       footerInk: level > 60 ? '#3a1d02' : 'rgba(255,240,220,.4)',
+
+      // ── live phone clock ── (the 30s BAC tick keeps it fresh)
+      clock: new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AP]M$/i, ''),
+
+      // ── Discord servers (Settings) ──
+      footerLabel: (() => {
+        const on = (s.servers || []).filter(sv => sv.on);
+        return on.length ? 'on the record · ' + on.map(sv => sv.label).join(' · ') : 'not posting — add a server in settings';
+      })(),
+      previewChannel: (() => {
+        const on = (s.servers || []).filter(sv => sv.on);
+        return on.length ? on.map(sv => sv.label).join(' · ') : 'nowhere (no server)';
+      })(),
+      serverRows: (s.servers || []).map((sv, i) => ({
+        label: sv.label,
+        sub: 'webhook ••••' + String(sv.hook || '').slice(-4),
+        state: sv.on ? 'ACTIVE' : 'OFF',
+        stateColor: sv.on ? '#ffc65e' : 'rgba(255,240,220,.4)',
+        stateBorder: sv.on ? 'rgba(255,174,26,.5)' : 'rgba(255,255,255,.18)',
+        cardBorder: sv.on ? 'rgba(255,174,26,.5)' : 'rgba(255,255,255,.14)',
+        toggle: () => this.setState(st => ({ servers: st.servers.map((x, j) => j === i ? { ...x, on: !x.on } : x) })),
+        remove: () => this.setState(st => ({ servers: st.servers.filter((_, j) => j !== i) }))
+      })),
+      noServers: (s.servers || []).length === 0,
+      showAddServer: s.showAddServer,
+      addServerLabel: s.showAddServer ? 'Cancel' : '+ Add Discord server',
+      toggleAddServer: () => this.setState(st => ({ showAddServer: !st.showAddServer, serverErr: false })),
+      newServerLabel: s.newServerLabel,
+      onNewServerLabel: e => this.setState({ newServerLabel: e.target.value }),
+      newServerHook: s.newServerHook,
+      onNewServerHook: e => this.setState({ newServerHook: e.target.value, serverErr: false }),
+      serverErr: s.serverErr,
+      addServer: () => {
+        const url = (this.state.newServerHook || '').trim();
+        const valid = /^https:\/\/(ptb\.|canary\.)?discord(app)?\.com\/api\/webhooks\//.test(url) || url.startsWith('/');
+        if (!valid) { this.setState({ serverErr: true }); return; }
+        const label = (this.state.newServerLabel || '').trim() || ('Server ' + (this.state.servers.length + 1));
+        this.setState(st => ({
+          servers: st.servers.concat([{ label: label, hook: url, on: true }]),
+          showAddServer: false, newServerLabel: '', newServerHook: '', serverErr: false
+        }));
+      },
+
+      // ── My drinks (Settings) ──
+      myDrinkRows: (s.myDrinks || []).map((d, i) => {
+        const ic = this._iconFor(d.emoji);
+        return {
+          name: d.name, abv: d.abv + '%', icon: ic.cls, iconColor: ic.color,
+          remove: () => this.setState(st => ({ myDrinks: st.myDrinks.filter((_, j) => j !== i) }))
+        };
+      }),
+      noMyDrinks: (s.myDrinks || []).length === 0,
+      showAddDrink: s.showAddDrink,
+      addDrinkLabel: s.showAddDrink ? 'Cancel' : '+ Add custom drink',
+      toggleAddDrink: () => this.setState(st => ({ showAddDrink: !st.showAddDrink })),
+      newDrinkName: s.newDrinkName,
+      onNewDrinkName: e => this.setState({ newDrinkName: e.target.value }),
+      newDrinkAbv: s.newDrinkAbv,
+      onNewDrinkAbv: e => this.setState({ newDrinkAbv: e.target.value }),
+      drinkTypes: [['🍺', 'Beer'], ['🍎', 'Cider'], ['🥤', 'Seltzer'], ['🍷', 'Wine'], ['🍹', 'Cocktail'], ['🥃', 'Spirit']].map(([em, lbl]) => ({
+        label: lbl,
+        bg: s.newDrinkType === em ? 'rgba(255,174,26,.25)' : 'transparent',
+        color: s.newDrinkType === em ? '#ffc65e' : 'rgba(255,240,220,.5)',
+        pick: () => this.setState({ newDrinkType: em })
+      })),
+      addDrink: () => {
+        const name = (this.state.newDrinkName || '').trim();
+        const abv = parseFloat(this.state.newDrinkAbv);
+        if (!name || isNaN(abv) || abv < 0 || abv > 100) return;
+        const pretty = name.charAt(0).toUpperCase() + name.slice(1);
+        this.setState(st => ({
+          myDrinks: st.myDrinks.filter(d => d.name.toLowerCase() !== name.toLowerCase())
+            .concat([{ name: pretty, emoji: st.newDrinkType, abv: Math.round(abv * 10) / 10 }]),
+          showAddDrink: false, newDrinkName: '', newDrinkAbv: ''
+        }));
+      },
+
       history: s.history,
+      noHistory: s.history.length === 0,
       query: s.query,
       popHeader: q ? 'Popular' : 'Popular right now',
       hasPop: pop.length > 0,
@@ -593,7 +937,7 @@ class Component extends DCLogic {
       userName: s.userName,
       onName: e => this.setState({ userName: e.target.value }),
       onSearch: e => this.setState({ query: e.target.value }),
-      startSession: () => this.setState({ session: [], screen: 'tracker', sessionStart: Date.now() }),
+      startSession: () => { this._photoBlob = null; this.setState({ session: [], postedCount: 0, waters: 0, photoNext: false, screen: 'tracker', sessionStart: Date.now() }); },
       endSession: () => {
         const top = s.session.slice().sort((a, b) => b.count - a.count)[0];
         this.setState({
@@ -603,6 +947,8 @@ class Component extends DCLogic {
             total: total,
             std: Math.round(totalStd * 10) / 10,
             waters: s.waters,
+            posts: s.postedCount,
+            when: Date.now(),
             top: top ? top.name : '—',
             zone: s.naMode ? 'stone sober' : (bac >= 0.08 ? 'a big night' : (bac >= 0.05 ? 'a good buzz' : 'kept it chill'))
           }
