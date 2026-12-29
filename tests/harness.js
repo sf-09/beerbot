@@ -76,6 +76,7 @@ async function main() {
   v.denyAge();
   ok(c.state.ageDenied === true, 'under-21 answer shows the denial message');
   c.renderVals().attestAge();
+  c.renderVals().onWeight({ target: { value: '180' } }); c.renderVals().setMale();
   v = c.renderVals();
   ok(v.needsAgeGate === false && v.showSetupForm === true && c.state.ageDenied === false, 'attesting 21+ reveals the form');
   v.doTest();
@@ -192,7 +193,7 @@ async function main() {
   c.setState({ naMode: false });
 
   console.log('\n== 9. BAC sanity ==');
-  c.setState({ session: [{ name: 'x', emoji: '🍺', count: 4, std: 1, size: '' }], sessionStart: Date.now(), weightLb: '180', bodyR: 0.68 });
+  c.setState({ session: [{ name: 'x', emoji: '🍺', count: 4, std: 1, size: '' }], sessionStart: Date.now(), weightLb: '180', sex: 'm', recent: [] });
   v = c.renderVals();
   console.log('    4 std drinks, 180lb male, t=0 ->', v.bacLabel);
   const bacNum = parseFloat(v.bacLabel.replace(/[~%]/g, ''));
@@ -218,10 +219,10 @@ async function main() {
   ok(cR.state.sessionStart === c.state.sessionStart, 'session clock survives refresh');
 
   console.log('\n== 12. Stale session not resumed ==');
-  c.setState({ sessionStart: Date.now() - 13*3600000 });  // 13h ago
+  c.setState(st => ({ sessionStart: Date.now() - 14*3600000, session: st.session.map(d => ({ ...d, times: d.times.map(t => t - 13*3600000) })) }));
   const cS = new Component({});
   cS.componentDidMount(); if (cS.state.screen === 'splash') cS._advanceSplash();
-  ok(cS.state.screen === 'home' && cS.state.session.length === 0, 'session older than 12h lands on home', cS.state.screen);
+  ok(cS.state.screen === 'home' && cS.state.session.length === 0, 'session with no drink in 12h lands on home', cS.state.screen);
   c.setState({ sessionStart: Date.now() });               // restore for later tests
 
   console.log('\n== 13. Undo posts a correction ==');
@@ -271,7 +272,7 @@ async function main() {
   c3.setState({ setupHook: '/.netlify/functions/discord', testState: false });
   c3.renderVals().doTest();
   await new Promise(r => setImmediate(r));
-  ok(c3.state.testState === 'sent', 'relative proxy path accepted');
+  ok(c3.state.testState === 'error', 'relative path refused: there is no relay');
 
 
   console.log('\n== 18. Multi-server fan-out ==');
@@ -365,6 +366,7 @@ async function main() {
 
   console.log('\n== 25. Rich drink post ==');
   posts.length = 0;
+  c.setState({ recent: [] }); // nothing on board from earlier nights in this file
   c.renderVals().startSession();
   c._add('Blue Moon Belgian White', '🍺', 1.4, '16 oz', 5.4);
   await new Promise(r => setImmediate(r));
@@ -378,7 +380,7 @@ async function main() {
   ok(fld('ABV') && fld('ABV').value === '5.4%', 'ABV field');
   ok(fld('This pour') && fld('This pour').value === '1.4 std', 'per-pour std field');
   ok(fld('Est. BAC') && /~0\.\d{3}%/.test(fld('Est. BAC').value), 'BAC field');
-  ok(em.color === 0x4ade80, 'green zone color at low BAC', em.color);
+  ok(em.color === 0xffe3b0, 'neutral color at low BAC, never green', em.color);
   ok(!isNaN(Date.parse(em.timestamp)), 'native timestamp set');
   ok(em.footer.text.includes('On Tap'), 'footer branded');
   // second drink: tonight-total grows
@@ -413,7 +415,7 @@ async function main() {
   console.log('    recap embed:', JSON.stringify(rem));
   ok(!!rem && rem.title.includes('last call'), 'recap is an embed');
   const rf = n => (rem.fields || []).find(f => f.name === n);
-  ok(rf('Session') && /\d{1,2}:\d{2}\s?[AP]M – \d{1,2}:\d{2}\s?[AP]M/.test(rf('Session').value), 'session time field');
+  ok(rf('Session') && /\d{1,2}:\d{2}\s?[AP]M to \d{1,2}:\d{2}\s?[AP]M/.test(rf('Session').value), 'session time field');
   ok(rf('Duration') && rf('Duration').value === '2h 30m', 'duration field');
   ok(rf('Est. BAC at close') && /~0\.\d{3}%/.test(rf('Est. BAC at close').value), 'closing BAC field');
   ok(rf('Pace') && rf('Pace').value.includes('std/hr'), 'pace field');
@@ -421,12 +423,13 @@ async function main() {
   ok(rem.footer.text.includes('never drive after drinking'), 'safe-drinking disclaimer in recap footer');
   ok(rem.description && /^[A-Z]/.test(rem.description), 'verdict capitalized in description', rem.description);
   v = c.renderVals();
-  ok(/\d{1,2}:\d{2}\s?[AP]M – .* · 2h 30m/.test(v.sumTime), 'summary screen shows session time', v.sumTime);
+  ok(/\d{1,2}:\d{2}\s?[AP]M to .* · 2h 30m/.test(v.sumTime), 'summary screen shows session time', v.sumTime);
   ok(v.sumBac.startsWith('~0.'), 'summary screen shows closing BAC', v.sumBac);
   c.renderVals().finishSummary();
 
   console.log('\n== 29. Short/sober edges ==');
   posts.length = 0;
+  c.setState({ recent: [] }); // nothing on board from earlier nights in this file
   c.renderVals().startSession();
   c.renderVals().logWater();
   c.renderVals().endSession();
@@ -623,7 +626,7 @@ async function main() {
   console.log('\n== 44. Safety nudges fire once per crossing ==');
   for (const k of Object.keys(store)) delete store[k];
   const cNg = new Component({}); cNg.componentDidMount(); await new Promise(r=>setImmediate(r));
-  cNg.setState({ ageOk:true, configured:true, userName:'Nud', weightLb:'160', bodyR:0.68 });
+  cNg.setState({ ageOk:true, configured:true, userName:'Nud', weightLb:'160', sex:'m' });
   cNg.renderVals().startSession();
   // ~0.05 crossing: log enough std to cross. 160lb male: bac ≈ totalStd*14/(160*453.592*0.68)*100
   cNg._add('Strong', '🍺', 3.0, '', 8);  // ~0.085 -> crosses .05 then .08
@@ -633,9 +636,7 @@ async function main() {
   // clear the transient banner, log a water-weight small drink — should not refire same threshold
   cNg.setState({ nudge:null });
   cNg._add('Light', '🍺', 0.1, '', 4);
-  ok(cNg.renderVals().showSober === true, 'sober-by projection is available while BAC>0');
-  const sb = cNg.renderVals().soberBy;
-  ok(/Sober around/.test(sb), 'sober-by text renders', sb);
+  ok(cNg.renderVals().soberBy === undefined, 'no sober-by time is ever shown');
 
   console.log('\n== 45. Pre-commit limit warns and resets each session ==');
   for (const k of Object.keys(store)) delete store[k];
@@ -684,7 +685,7 @@ async function main() {
   console.log('\n== 48. Trends aggregate structured history ==');
   const cTr = new Component({}); cTr.componentDidMount(); await new Promise(r=>setImmediate(r));
   const now = Date.now(), DAY = 86400000;
-  cTr.setState({ bodyR:0.68, history:[
+  cTr.setState({ sex:'m', history:[
     { std:5, drinks:3, when: now-1*DAY, waters:1 },
     { std:4, drinks:2, when: now-3*DAY, waters:0 },
     { std:6, drinks:4, when: now-10*DAY, waters:2 },     // outside 7d, inside 30d
@@ -696,10 +697,10 @@ async function main() {
   ok(tv.trendDrinkingDays === '2', 'two drinking days in last 7');
   ok(tv.trendDryDays === '5', 'five dry days in last 7');
   ok(tv.trendNights === '3', 'legacy entry excluded from counts');
-  ok(tv.trendGuide === 14, 'male weekly guide = 14');
-  ok(/14 standard drinks/.test(tv.trendGuideNote), 'guide note references the ceiling');
-  cTr.setState({ bodyR:0.55 });
-  ok(cTr.renderVals().trendGuide === 7, 'female weekly guide = 7');
+  ok(tv.trendGuide === 15, 'men: 15 a week is heavy drinking');
+  ok(/15 or more/.test(tv.trendGuideNote), 'guide note states the definition');
+  cTr.setState({ sex:'f' });
+  ok(cTr.renderVals().trendGuide === 8, 'women: 8 a week is heavy drinking');
   cTr.setState({ screen:'home' });
   cTr.renderVals().openTrends();
   ok(cTr.state.screen === 'trends', 'trends screen opens');
