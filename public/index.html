@@ -12,10 +12,41 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=Monoton&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<!-- PWA:start -->
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#0c0714">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="On Tap">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<script>
+if ('serviceWorker' in navigator && String(location.protocol).indexOf('http') === 0) {
+  window.addEventListener('load', function () { navigator.serviceWorker.register('./sw.js').catch(function () {}); });
+}
+</script>
+<!-- PWA:end -->
 <style>
 body{margin:0;background:#08050f;font-family:'Space Grotesk',system-ui,sans-serif}
 input::placeholder{color:rgba(255,240,220,.35)}
 @keyframes neonBreath{0%,100%{opacity:1}50%{opacity:.78}}
+.ontap-carb{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.ontap-carb i{position:absolute;bottom:-18px;border-radius:50%;display:block;animation:carbRise linear infinite}
+@keyframes carbRise{0%{transform:translateY(0);opacity:0}12%{opacity:.55}88%{opacity:.45}100%{transform:translateY(-820px);opacity:0}}
+.osplash{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}
+.osplash .sign span{font-family:'Monoton',cursive;font-size:46px;color:#ffae1a;opacity:0;display:inline-block;animation:splashFlick .85s forwards}
+.osplash .sign span:nth-child(1){animation-delay:.15s}
+.osplash .sign span:nth-child(2){animation-delay:.27s}
+.osplash .sign span:nth-child(4){animation-delay:.45s}
+.osplash .sign span:nth-child(5){animation-delay:.57s}
+.osplash .sign span:nth-child(6){animation-delay:.69s}
+.osplash .rule{width:126px;height:2px;background:#ff4d8d;border-radius:2px;margin:20px auto 0;transform:scaleX(0);box-shadow:0 0 12px rgba(255,77,141,.9),0 0 28px rgba(255,77,141,.5);animation:splashRule .6s .95s forwards}
+.osplash .tag{margin-top:18px;font-family:'Space Grotesk',sans-serif;font-size:11px;letter-spacing:.34em;text-transform:uppercase;color:rgba(255,240,220,.55);opacity:0;animation:splashTag .5s 1.35s forwards}
+.osplash .hint{position:absolute;bottom:44px;font-family:'Space Grotesk',sans-serif;font-size:10.5px;letter-spacing:.28em;text-transform:uppercase;color:rgba(255,240,220,.35);opacity:0;animation:splashHint .6s 2s forwards}
+@keyframes splashFlick{0%{opacity:0;text-shadow:none}30%{opacity:1}40%{opacity:.2}52%{opacity:1}64%{opacity:.55}76%{opacity:1}100%{opacity:1;text-shadow:0 0 16px rgba(255,174,26,.92),0 0 46px rgba(255,174,26,.45)}}
+@keyframes splashRule{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes splashTag{from{opacity:0;transform:translateY(8px)}to{opacity:.55;transform:none}}
+@keyframes splashHint{from{opacity:0}to{opacity:.4}}
+@media (prefers-reduced-motion: reduce){.ontap-carb{display:none}.osplash .sign span,.osplash .rule,.osplash .tag,.osplash .hint{animation-duration:.01s}}
 </style>
 </helmet>
 
@@ -26,42 +57,128 @@ input::placeholder{color:rgba(255,240,220,.35)}
     <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 16%, rgba(255,174,26,.10), transparent 42%), radial-gradient(circle at 50% 80%, rgba(255,174,26,.12), transparent 45%);pointer-events:none"></div>
     <div style="position:absolute;inset:0;background:linear-gradient(180deg, rgba(8,5,15,.96) 0%, rgba(8,5,15,.86) 38%, rgba(8,5,15,.45) 70%, rgba(8,5,15,.08) 100%);opacity:{{ scrim }};transition:opacity .6s ease;pointer-events:none"></div>
 
+    <div class="ontap-carb" aria-hidden="true">
+      <i style="left:8%;width:6px;height:6px;background:rgba(255,246,218,.32);animation-duration:11s;animation-delay:0s"></i>
+      <i style="left:16%;width:4px;height:4px;background:rgba(255,246,218,.28);animation-duration:13s;animation-delay:4s"></i>
+      <i style="left:23%;width:8px;height:8px;background:rgba(255,246,218,.3);animation-duration:9.5s;animation-delay:1.5s"></i>
+      <i style="left:31%;width:5px;height:5px;background:rgba(255,159,196,.26);animation-duration:12s;animation-delay:6s"></i>
+      <i style="left:39%;width:7px;height:7px;background:rgba(255,246,218,.3);animation-duration:10s;animation-delay:2.5s"></i>
+      <i style="left:46%;width:3px;height:3px;background:rgba(255,246,218,.26);animation-duration:14s;animation-delay:8s"></i>
+      <i style="left:53%;width:6px;height:6px;background:rgba(255,246,218,.32);animation-duration:10.5s;animation-delay:.8s"></i>
+      <i style="left:61%;width:9px;height:9px;background:rgba(255,246,218,.28);animation-duration:9s;animation-delay:5s"></i>
+      <i style="left:68%;width:4px;height:4px;background:rgba(255,159,196,.24);animation-duration:12.5s;animation-delay:3s"></i>
+      <i style="left:75%;width:7px;height:7px;background:rgba(255,246,218,.3);animation-duration:10s;animation-delay:7s"></i>
+      <i style="left:82%;width:5px;height:5px;background:rgba(255,246,218,.28);animation-duration:11.5s;animation-delay:1.8s"></i>
+      <i style="left:89%;width:6px;height:6px;background:rgba(255,246,218,.3);animation-duration:9.8s;animation-delay:9s"></i>
+      <i style="left:12%;width:5px;height:5px;background:rgba(255,246,218,.26);animation-duration:13.5s;animation-delay:10.5s"></i>
+      <i style="left:57%;width:4px;height:4px;background:rgba(255,246,218,.26);animation-duration:12s;animation-delay:11s"></i>
+      <i style="left:35%;width:6px;height:6px;background:rgba(255,246,218,.28);animation-duration:10.8s;animation-delay:6.5s"></i>
+      <i style="left:71%;width:8px;height:8px;background:rgba(255,246,218,.3);animation-duration:9.3s;animation-delay:4.5s"></i>
+    </div>
+
     <div style="position:absolute;inset:0;display:flex;flex-direction:column">
-      <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 26px 0;color:rgba(255,240,220,.85);font:600 14px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;flex:none">
-        <span>{{ clock }}</span>
-        <span style="display:flex;align-items:center;gap:6px">
-          <span style="display:flex;align-items:flex-end;gap:2px"><i style="width:3px;height:4px;background:rgba(255,240,220,.85);border-radius:1px;display:block"></i><i style="width:3px;height:7px;background:rgba(255,240,220,.85);border-radius:1px;display:block"></i><i style="width:3px;height:10px;background:rgba(255,240,220,.85);border-radius:1px;display:block"></i></span>
-          <span style="width:23px;height:11px;border:1.5px solid rgba(255,240,220,.85);border-radius:3.5px;display:flex;padding:1.5px"><i style="width:30%;background:rgba(255,240,220,.85);border-radius:1.5px;display:block"></i></span>
-        </span>
+
+      <!-- ════════ SPLASH / LANDING ════════ -->
+      <sc-if value="{{ isSplash }}" hint-placeholder-val="{{ false }}">
+      <div class="osplash" onClick="{{ advanceSplash }}">
+        <div class="sign"><span>O</span><span>N</span><span>&nbsp;&nbsp;</span><span>T</span><span>A</span><span>P</span></div>
+        <div class="rule"></div>
+        <div class="tag">{{ splashTag }}</div>
+        <div class="hint">tap to enter</div>
       </div>
+      </sc-if>
+
+      <!-- ════════ DRINK-AND-DRIVE DISCLAIMER (per session) ════════ -->
+      <sc-if value="{{ showDisclaimer }}" hint-placeholder-val="{{ false }}">
+      <div style="position:absolute;inset:0;z-index:50;background:rgba(6,4,12,.86);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:flex;flex-direction:column;padding:26px 24px;box-sizing:border-box">
+        <div style="display:flex;align-items:center;gap:9px;margin-top:6px">
+          <i class="ph ph-warning" style="font-size:22px;color:#ff4d8d"></i>
+          <div style="font:700 17px 'Space Grotesk',sans-serif;color:#fff3dd;letter-spacing:.03em">Before you start</div>
+        </div>
+        <div style="flex:1;overflow-y:auto;margin-top:16px;font:400 13px/1.7 'Space Grotesk',sans-serif;color:rgba(255,240,220,.82)">
+          <div style="font:600 14px/1.6 'Space Grotesk',sans-serif;color:#ff9fc4">Never drink and drive.</div>
+          <div style="margin-top:10px">Driving, boating, or operating machinery after drinking is dangerous and illegal. It can kill you or someone else.</div>
+          <div style="margin-top:12px">On Tap is for entertainment only. The blood alcohol estimate it shows is a rough calculation based on the numbers you enter — it is <b>not</b> a breathalyzer, it can be wildly inaccurate, and a reading below any legal limit does <b>not</b> mean you are safe or legal to drive. Only time makes you sober.</div>
+          <div style="margin-top:12px">If you have been drinking, do not drive. Arrange a taxi, rideshare, designated driver, or stay put. If you or someone else may be in danger, call your local emergency number.</div>
+          <div style="margin-top:12px;color:rgba(255,240,220,.55)">By continuing you confirm you are 21 or older and you accept full responsibility for your own decisions. On Tap and its creators are not liable for any harm, loss, or legal consequence arising from your use of this app.</div>
+        </div>
+        <div style="margin-top:12px;border-top:1px solid rgba(255,255,255,.1);padding-top:12px">
+          <div style="font:700 10.5px 'Space Grotesk',sans-serif;color:#ffae1a;letter-spacing:.2em;text-transform:uppercase;padding-bottom:8px">Set a limit for tonight · optional</div>
+          <div style="display:flex;gap:7px">
+            <button onClick="{{ setLimitNone }}" style="flex:1;padding:9px 0;border:1.5px solid rgba(255,255,255,.16);border-radius:11px;cursor:pointer;font:600 12px 'Space Grotesk',sans-serif;background:{{ limitNoneBg }};color:{{ limitNoneColor }}">No limit</button>
+            <button onClick="{{ setLimitDrinks }}" style="flex:1;padding:9px 0;border:1.5px solid rgba(255,255,255,.16);border-radius:11px;cursor:pointer;font:600 12px 'Space Grotesk',sans-serif;background:{{ limitDrinksBg }};color:{{ limitDrinksColor }}">Drinks</button>
+            <button onClick="{{ setLimitBac }}" style="flex:1;padding:9px 0;border:1.5px solid rgba(255,255,255,.16);border-radius:11px;cursor:pointer;font:600 12px 'Space Grotesk',sans-serif;background:{{ limitBacBg }};color:{{ limitBacColor }}">BAC</button>
+          </div>
+          <sc-if value="{{ showLimitInput }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;align-items:center;gap:10px;margin-top:9px">
+            <input value="{{ limitVal }}" onChange="{{ onLimitVal }}" inputMode="decimal" style="width:96px;box-sizing:border-box;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.16);border-radius:11px;padding:10px 13px;font:600 15px 'Space Grotesk',sans-serif;color:#fff3dd;outline:none">
+            <span style="font:500 12.5px 'Space Grotesk',sans-serif;color:rgba(255,240,220,.55)">{{ limitUnit }}</span>
+          </div>
+          <div style="font:400 11.5px/1.5 'Space Grotesk',sans-serif;color:rgba(255,240,220,.4);margin-top:7px">On Tap will nudge you when you reach it. It's a reminder, not a lock.</div>
+          </sc-if>
+        </div>
+        <label style="display:flex;gap:11px;align-items:flex-start;margin-top:14px;cursor:pointer">
+          <input type="checkbox" checked="{{ disclaimerAck }}" onChange="{{ toggleDisclaimerAck }}" style="margin-top:2px;width:18px;height:18px;accent-color:#ff4d8d;flex:none">
+          <span style="font:500 13px/1.5 'Space Grotesk',sans-serif;color:#fff3dd">I understand, and I will not drink and drive.</span>
+        </label>
+        <sc-if value="{{ disclaimerErr }}" hint-placeholder-val="{{ false }}">
+          <div style="font:400 12px 'Space Grotesk',sans-serif;color:#ff9fc4;margin-top:8px">Please check the box to acknowledge before starting.</div>
+        </sc-if>
+        <button onClick="{{ confirmStart }}" style-active="transform:scale(.98);filter:brightness(1.35)" style="width:100%;margin-top:14px;border:2px solid rgba(255,174,26,.9);border-radius:15px;padding:15px;font:700 14px 'Space Grotesk',sans-serif;color:#ffc65e;letter-spacing:.1em;text-transform:uppercase;background:rgba(12,7,20,.5);cursor:pointer">I understand — start session</button>
+        <button onClick="{{ cancelDisclaimer }}" style="width:100%;margin-top:9px;border:none;background:none;font:600 12px 'Space Grotesk',sans-serif;color:rgba(255,240,220,.5);letter-spacing:.14em;text-transform:uppercase;cursor:pointer;padding:8px">Not now</button>
+      </div>
+      </sc-if>
 
       <!-- ════════ FIRST-RUN SETUP ════════ -->
       <sc-if value="{{ isSetup }}" hint-placeholder-val="{{ false }}">
-      <div data-screen-label="Setup" style="flex:1;min-height:0;display:flex;flex-direction:column;padding:0 28px">
+      <div data-screen-label="Setup" style="flex:1;min-height:0;display:flex;flex-direction:column;padding:0 28px;overflow-y:auto">
         <div style="text-align:center;margin-top:36px">
           <div style="font:400 42px 'Monoton',cursive;color:#ffae1a;text-shadow:0 0 14px rgba(255,174,26,.85),0 0 44px rgba(255,174,26,.4)">ON TAP</div>
           <div style="width:110px;height:2px;background:#ff4d8d;border-radius:2px;margin:14px auto 0;box-shadow:0 0 12px rgba(255,77,141,.9),0 0 30px rgba(255,77,141,.5)"></div>
           <div style="font:500 11px 'Space Grotesk',sans-serif;color:rgba(255,240,220,.5);letter-spacing:.32em;text-transform:uppercase;margin-top:14px">set up once</div>
         </div>
-        <div style="margin-top:34px">
+        <sc-if value="{{ needsAgeGate }}" hint-placeholder-val="{{ false }}">
+        <div style="margin-top:40px;text-align:center">
+          <div style="font:700 15px 'Space Grotesk',sans-serif;color:#fff3dd;letter-spacing:.06em">This app is for adults 21 and older</div>
+          <div style="font:400 13px/1.6 'Space Grotesk',sans-serif;color:rgba(255,240,220,.55);margin-top:10px">On Tap tracks alcohol consumption. You must be of legal drinking age in the United States to use it.</div>
+          <button onClick="{{ attestAge }}" style-active="transform:scale(.97);filter:brightness(1.35)" style="width:100%;margin-top:26px;border:2px solid rgba(255,174,26,.9);border-radius:16px;padding:16px;font:700 14px 'Space Grotesk',sans-serif;color:#ffc65e;letter-spacing:.1em;text-transform:uppercase;background:rgba(12,7,20,.45);box-shadow:0 0 18px rgba(255,174,26,.35);cursor:pointer">I'm 21 or older</button>
+          <button onClick="{{ openPrivacy }}" style="border:none;background:none;font:500 11.5px 'Space Grotesk',sans-serif;color:rgba(255,240,220,.45);text-decoration:underline;cursor:pointer;padding:10px 0 0">Consumer health data privacy policy</button>
+          <button onClick="{{ denyAge }}" style="width:100%;margin-top:12px;border:1.5px solid rgba(255,255,255,.18);border-radius:14px;padding:13px;background:none;font:600 13px 'Space Grotesk',sans-serif;color:rgba(255,240,220,.6);cursor:pointer">I'm under 21</button>
+          <sc-if value="{{ ageDenied }}" hint-placeholder-val="{{ false }}">
+            <div style="font:400 13px/1.6 'Space Grotesk',sans-serif;color:#ff9fc4;border:1.5px dashed rgba(255,77,141,.4);border-radius:14px;padding:14px;margin-top:18px">Sorry — On Tap isn't for you yet. Come back when you're 21.</div>
+          </sc-if>
+        </div>
+        </sc-if>
+        <sc-if value="{{ showSetupForm }}" hint-placeholder-val="{{ false }}">
+        <div style="margin-top:30px">
           <div style="font:700 10.5px 'Space Grotesk',sans-serif;color:#ffae1a;letter-spacing:.22em;text-transform:uppercase;padding:0 2px 8px">Your name</div>
           <input value="{{ setupName }}" onChange="{{ onSetupName }}" placeholder="e.g. Alex" style="width:100%;box-sizing:border-box;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.14);border-radius:14px;padding:13px 15px;font:500 15px 'Space Grotesk',sans-serif;color:#fff3dd;outline:none">
           <div style="font:700 10.5px 'Space Grotesk',sans-serif;color:#ffae1a;letter-spacing:.22em;text-transform:uppercase;padding:22px 2px 8px">Discord webhook</div>
           <input value="{{ setupHook }}" onChange="{{ onSetupHook }}" placeholder="https://discord.com/api/webhooks/…" style="width:100%;box-sizing:border-box;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.14);border-radius:14px;padding:13px 15px;font:500 14px 'Space Grotesk',sans-serif;color:#fff3dd;outline:none">
-          <div style="font:400 12px/1.5 'Space Grotesk',sans-serif;color:rgba(255,240,220,.4);margin-top:8px">In Discord: channel settings → Integrations → Webhooks → New Webhook → Copy URL</div>
+          <div style="font:400 12px/1.5 'Space Grotesk',sans-serif;color:rgba(255,240,220,.4);margin-top:8px">In Discord: channel settings → Integrations → Webhooks → New Webhook → Copy URL. Leave blank to track without posting.</div>
           <button onClick="{{ doTest }}" style-active="transform:scale(.98)" style="width:100%;margin-top:16px;border:1.5px solid rgba(255,255,255,.18);border-radius:14px;padding:13px;background:none;font:600 13px 'Space Grotesk',sans-serif;color:{{ testColor }};cursor:pointer">{{ testLabel }}</button>
+          <label style="display:flex;gap:11px;align-items:flex-start;margin-top:18px;cursor:pointer">
+            <input type="checkbox" checked="{{ shareConsent }}" onChange="{{ toggleConsent }}" style="margin-top:2px;width:17px;height:17px;accent-color:#ffae1a;flex:none">
+            <span style="font:400 12.5px/1.55 'Space Grotesk',sans-serif;color:rgba(255,240,220,.65)">I understand my drink logs and estimated BAC are health-related data and will be posted to the Discord servers I connect.</span>
+          </label>
+          <sc-if value="{{ consentErr }}" hint-placeholder-val="{{ false }}">
+            <div style="font:400 12px 'Space Grotesk',sans-serif;color:#ff9fc4;margin-top:8px">To post to Discord, check the box above — or clear the webhook to track privately.</div>
+          </sc-if>
         </div>
-        <div style="margin-top:auto;padding-bottom:28px">
+        <div style="margin-top:auto;padding-bottom:20px">
           <button onClick="{{ saveSetup }}" style-active="transform:scale(.97);filter:brightness(1.35)" style="width:100%;border:2px solid rgba(255,174,26,.9);border-radius:16px;padding:17px;text-align:center;font:700 15px 'Space Grotesk',sans-serif;color:#ffc65e;letter-spacing:.12em;text-transform:uppercase;background:rgba(12,7,20,.45);box-shadow:0 0 18px rgba(255,174,26,.35),inset 0 0 18px rgba(255,174,26,.12);cursor:pointer">Save &amp; get started</button>
+          <button onClick="{{ openPrivacy }}" style="width:100%;border:none;background:none;font:500 11.5px 'Space Grotesk',sans-serif;color:rgba(255,240,220,.45);text-decoration:underline;cursor:pointer;padding:12px 0 0">Consumer health data privacy policy</button>
         </div>
+        </sc-if>
       </div>
       </sc-if>
 
       <!-- ════════ HOME ════════ -->
       <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
       <div data-screen-label="Home" style="flex:1;min-height:0;display:flex;flex-direction:column">
-        <div style="display:flex;justify-content:flex-end;padding:10px 22px 0">
-          <button onClick="{{ openSettings }}" style="width:38px;height:38px;border-radius:12px;border:1.5px solid rgba(255,255,255,.14);background:rgba(12,7,20,.5);color:rgba(255,240,220,.7);font:700 14px 'Space Grotesk',sans-serif;letter-spacing:1px;cursor:pointer">•••</button>
+        <div style="display:flex;justify-content:flex-end;gap:9px;padding:10px 22px 0">
+          <button onClick="{{ openTrends }}" aria-label="View your trends" style="width:38px;height:38px;border-radius:12px;border:1.5px solid rgba(255,255,255,.14);background:rgba(12,7,20,.5);color:rgba(255,240,220,.7);display:flex;align-items:center;justify-content:center;cursor:pointer"><i class="ph ph-chart-line-up" style="font-size:18px"></i></button>
+          <button onClick="{{ openSettings }}" aria-label="Settings" style="width:38px;height:38px;border-radius:12px;border:1.5px solid rgba(255,255,255,.14);background:rgba(12,7,20,.5);color:rgba(255,240,220,.7);font:700 14px 'Space Grotesk',sans-serif;letter-spacing:1px;cursor:pointer">•••</button>
         </div>
         <div style="text-align:center;margin-top:44px">
           <div style="font:400 42px 'Monoton',cursive;color:#ffae1a;text-shadow:0 0 14px rgba(255,174,26,.85),0 0 44px rgba(255,174,26,.4);animation:neonBreath 4.5s ease-in-out infinite">ON TAP</div>
@@ -69,7 +186,7 @@ input::placeholder{color:rgba(255,240,220,.35)}
           <div style="font:500 12px 'Space Grotesk',sans-serif;color:rgba(255,240,220,.5);letter-spacing:.35em;text-transform:uppercase;margin-top:16px">your night · on the record</div>
         </div>
         <div style="padding:44px 28px 0">
-          <button onClick="{{ startSession }}" style-active="transform:scale(.97);filter:brightness(1.35)" style="width:100%;border:2px solid rgba(255,174,26,.9);border-radius:16px;padding:17px;text-align:center;font:700 16px 'Space Grotesk',sans-serif;color:#ffc65e;letter-spacing:.12em;text-transform:uppercase;background:rgba(12,7,20,.45);box-shadow:0 0 18px rgba(255,174,26,.35),inset 0 0 18px rgba(255,174,26,.12);cursor:pointer">Start a session</button>
+          <button onClick="{{ askDisclaimer }}" style-active="transform:scale(.97);filter:brightness(1.35)" style="width:100%;border:2px solid rgba(255,174,26,.9);border-radius:16px;padding:17px;text-align:center;font:700 16px 'Space Grotesk',sans-serif;color:#ffc65e;letter-spacing:.12em;text-transform:uppercase;background:rgba(12,7,20,.45);box-shadow:0 0 18px rgba(255,174,26,.35),inset 0 0 18px rgba(255,174,26,.12);cursor:pointer">Start a session</button>
         </div>
         <div style="margin:32px 28px 0;flex:1;min-height:0;overflow-y:auto">
           <div style="font:600 10.5px 'Space Grotesk',sans-serif;color:rgba(255,240,220,.4);letter-spacing:.25em;text-transform:uppercase;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.1)">Last nights</div>
@@ -101,6 +218,12 @@ input::placeholder{color:rgba(255,240,220,.35)}
             <span style="font:600 12px 'Space Grotesk',sans-serif;color:#ff9fc4;letter-spacing:.22em">LIVE</span>
           </div>
         </div>
+        <sc-if value="{{ hasNudge }}" hint-placeholder-val="{{ false }}">
+        <div role="status" style="margin:14px 22px 0;border:1.5px solid rgba(255,77,141,.55);border-radius:14px;padding:12px 14px;background:rgba(60,10,30,.55);display:flex;gap:10px;align-items:flex-start">
+          <i class="ph ph-warning" style="font-size:18px;color:#ff9fc4;margin-top:1px"></i>
+          <span style="font:500 12.5px/1.55 'Space Grotesk',sans-serif;color:#ffdce8">{{ nudgeText }}</span>
+        </div>
+        </sc-if>
         <div style="text-align:center;margin-top:40px">
           <div style="display:flex;gap:40px;justify-content:center">
             <div><div style="font:700 46px/1 'Space Grotesk',sans-serif;color:#fff3dd;text-shadow:0 0 18px rgba(255,174,26,.6),0 0 48px rgba(255,174,26,.25)">{{ total }}</div><div style="font:500 10.5px 'Space Grotesk',sans-serif;color:rgba(255,240,220,.55);letter-spacing:.22em;text-transform:uppercase;margin-top:7px">Drinks</div></div>
@@ -118,15 +241,27 @@ input::placeholder{color:rgba(255,240,220,.35)}
           <sc-if value="{{ paceWarn }}" hint-placeholder-val="{{ false }}">
           <div style="text-align:center;margin-top:9px;font:600 11px 'Space Grotesk',sans-serif;color:#ff9fc4;text-shadow:0 0 10px rgba(255,77,141,.4)">{{ paceLabel }}</div>
           </sc-if>
+          <sc-if value="{{ showSober }}" hint-placeholder-val="{{ false }}">
+          <div style="text-align:center;margin-top:8px;font:500 11px 'Space Grotesk',sans-serif;color:rgba(255,240,220,.5)">{{ soberBy }}</div>
+          </sc-if>
+          <sc-if value="{{ hasLimit }}" hint-placeholder-val="{{ false }}">
+          <div style="text-align:center;margin-top:6px;font:600 11px 'Space Grotesk',sans-serif;color:{{ limitColor }};letter-spacing:.02em">{{ limitProgress }}</div>
+          </sc-if>
           <sc-if value="{{ rideWarn }}" hint-placeholder-val="{{ false }}">
-          <div style="display:flex;justify-content:center;margin-top:10px"><a href="https://m.uber.com" target="_blank" style="display:inline-flex;align-items:center;gap:7px;border:1.5px solid rgba(255,77,141,.75);border-radius:50px;padding:8px 15px;font:600 12px 'Space Grotesk',sans-serif;color:#ff9fc4;text-decoration:none;box-shadow:0 0 14px rgba(255,77,141,.35);background:rgba(12,7,20,.55)"><i class="ph ph-car" style="font-size:15px"></i>Get a ride home</a></div>
+          <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:10px"><a href="https://m.uber.com" target="_blank" style="display:inline-flex;align-items:center;gap:7px;border:1.5px solid rgba(255,77,141,.75);border-radius:50px;padding:8px 15px;font:600 12px 'Space Grotesk',sans-serif;color:#ff9fc4;text-decoration:none;box-shadow:0 0 14px rgba(255,77,141,.35);background:rgba(12,7,20,.55)"><i class="ph ph-car" style="font-size:15px"></i>Get a ride home</a></div>
+          </sc-if>
+          <sc-if value="{{ hasDd }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;justify-content:center;margin-top:8px"><a href="{{ ddHref }}" style="display:inline-flex;align-items:center;gap:7px;border:1.5px solid rgba(77,216,255,.55);border-radius:50px;padding:8px 15px;font:600 12px 'Space Grotesk',sans-serif;color:#4dd8ff;text-decoration:none;background:rgba(12,7,20,.55)"><i class="ph ph-phone-call" style="font-size:15px"></i>Call your ride · {{ ddLabel }}</a></div>
           </sc-if>
           </sc-if>
         </div>
         <sc-if value="{{ hasChips }}" hint-placeholder-val="{{ false }}">
         <div style="display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:36px;padding:0 26px">
           <sc-for list="{{ chips }}" as="chip" hint-placeholder-count="2">
-            <button onClick="{{ chip.add }}" style-active="transform:scale(.96);filter:brightness(1.35)" style="display:inline-flex;align-items:center;gap:7px;border:1.5px solid rgba(255,174,26,.7);border-radius:50px;padding:9px 15px;font:600 13px 'Space Grotesk',sans-serif;color:#ffc65e;background:rgba(12,7,20,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 0 12px rgba(255,174,26,.25);cursor:pointer"><i class="{{ chip.icon }}" style="font-size:16px;color:{{ chip.iconColor }}"></i>{{ chip.label }}</button>
+            <span style="display:inline-flex;align-items:stretch;border:1.5px solid rgba(255,174,26,.7);border-radius:50px;overflow:hidden;background:rgba(12,7,20,.45);box-shadow:0 0 12px rgba(255,174,26,.25)">
+              <button onClick="{{ chip.add }}" aria-label="Add another {{ chip.label }}" style-active="transform:scale(.96);filter:brightness(1.35)" style="display:inline-flex;align-items:center;gap:7px;border:none;background:none;padding:9px 13px;font:600 13px 'Space Grotesk',sans-serif;color:#ffc65e;cursor:pointer"><i class="{{ chip.icon }}" style="font-size:16px;color:{{ chip.iconColor }}"></i>{{ chip.label }} {{ chip.count }}</button>
+              <button onClick="{{ chip.removeOne }}" aria-label="Remove one {{ chip.label }}" style="border:none;border-left:1px solid rgba(255,174,26,.3);background:none;padding:0 12px;font:600 16px 'Space Grotesk',sans-serif;color:rgba(255,159,196,.85);cursor:pointer;line-height:1">−</button>
+            </span>
           </sc-for>
         </div>
         </sc-if>
@@ -198,18 +333,27 @@ input::placeholder{color:rgba(255,240,220,.35)}
           <div style="font:400 12px 'Space Grotesk',sans-serif;color:rgba(255,240,220,.4);margin-top:8px">Shown on every Discord post</div>
           <div style="display:flex;gap:10px;margin-top:14px">
             <div style="flex:1">
-              <input value="{{ weight }}" onChange="{{ onWeight }}" placeholder="180" style="width:100%;box-sizing:border-box;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.14);border-radius:14px;padding:13px 15px;font:500 15px 'Space Grotesk',sans-serif;color:#fff3dd;outline:none">
-              <div style="font:400 11px 'Space Grotesk',sans-serif;color:rgba(255,240,220,.4);margin-top:6px">Weight (lbs)</div>
+              <input value="{{ weightDisplay }}" onChange="{{ onWeight }}" inputMode="decimal" placeholder="180" style="width:100%;box-sizing:border-box;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.14);border-radius:14px;padding:13px 15px;font:500 15px 'Space Grotesk',sans-serif;color:#fff3dd;outline:none">
+              <div style="display:flex;align-items:center;gap:8px;margin-top:6px">
+                <span style="font:400 11px 'Space Grotesk',sans-serif;color:rgba(255,240,220,.4)">Weight</span>
+                <span style="display:flex;border:1px solid rgba(255,255,255,.14);border-radius:8px;overflow:hidden">
+                  <button onClick="{{ setLb }}" aria-label="Pounds" style="padding:3px 9px;border:none;cursor:pointer;font:600 11px 'Space Grotesk',sans-serif;background:{{ lbBg }};color:{{ lbColor }}">lb</button>
+                  <button onClick="{{ setKg }}" aria-label="Kilograms" style="padding:3px 9px;border:none;cursor:pointer;font:600 11px 'Space Grotesk',sans-serif;background:{{ kgBg }};color:{{ kgColor }}">kg</button>
+                </span>
+              </div>
             </div>
             <div style="flex:1">
               <div style="display:flex;border:1.5px solid rgba(255,255,255,.14);border-radius:14px;overflow:hidden">
-                <button onClick="{{ setMale }}" style="flex:1;padding:13px 0;border:none;cursor:pointer;font:600 14px 'Space Grotesk',sans-serif;background:{{ maleBg }};color:{{ maleColor }}">M</button>
-                <button onClick="{{ setFemale }}" style="flex:1;padding:13px 0;border:none;cursor:pointer;font:600 14px 'Space Grotesk',sans-serif;background:{{ femaleBg }};color:{{ femaleColor }}">F</button>
+                <button onClick="{{ setMale }}" aria-label="Male body-type factor" style="flex:1;padding:13px 0;border:none;cursor:pointer;font:600 14px 'Space Grotesk',sans-serif;background:{{ maleBg }};color:{{ maleColor }}">M</button>
+                <button onClick="{{ setFemale }}" aria-label="Female body-type factor" style="flex:1;padding:13px 0;border:none;cursor:pointer;font:600 14px 'Space Grotesk',sans-serif;background:{{ femaleBg }};color:{{ femaleColor }}">F</button>
               </div>
               <div style="font:400 11px 'Space Grotesk',sans-serif;color:rgba(255,240,220,.4);margin-top:6px">For BAC estimate</div>
             </div>
           </div>
-          <div style="font:400 11.5px/1.5 'Space Grotesk',sans-serif;color:rgba(255,159,196,.55);margin-top:10px">BAC is a rough Widmark estimate — never use it to decide whether to drive.</div>
+          <div style="font:400 11.5px/1.5 'Space Grotesk',sans-serif;color:rgba(255,159,196,.55);margin-top:10px">BAC is a rough Widmark estimate from your entries — not a breathalyzer. It can be off by a lot and must never be used to decide whether to drive.</div>
+          <div style="font:700 10.5px 'Space Grotesk',sans-serif;color:#ffae1a;letter-spacing:.22em;text-transform:uppercase;padding:24px 2px 8px">Get home safe</div>
+          <input value="{{ ddContact }}" onChange="{{ onDdContact }}" placeholder="Ride / designated driver (e.g. 509-555-0142)" style="width:100%;box-sizing:border-box;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.14);border-radius:14px;padding:13px 15px;font:500 14px 'Space Grotesk',sans-serif;color:#fff3dd;outline:none">
+          <div style="font:400 12px 'Space Grotesk',sans-serif;color:rgba(255,240,220,.4);margin-top:8px">Saved here so it's one tap away on the tracker when you need it.</div>
           <div style="font:700 10.5px 'Space Grotesk',sans-serif;color:#ffae1a;letter-spacing:.22em;text-transform:uppercase;padding:24px 2px 8px">Discord servers</div>
           <sc-for list="{{ serverRows }}" as="sv" hint-placeholder-count="1">
           <div style="display:flex;align-items:center;justify-content:space-between;border:1.5px solid {{ sv.cardBorder }};border-radius:14px;padding:13px 15px;margin-bottom:8px">
@@ -232,6 +376,15 @@ input::placeholder{color:rgba(255,240,220,.35)}
               <input value="{{ newServerHook }}" onChange="{{ onNewServerHook }}" placeholder="https://discord.com/api/webhooks/…" style="width:100%;box-sizing:border-box;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.14);border-radius:12px;padding:11px 13px;font:500 13px 'Space Grotesk',sans-serif;color:#fff3dd;outline:none;margin-top:8px">
               <sc-if value="{{ serverErr }}" hint-placeholder-val="{{ false }}">
                 <div style="font:400 12px 'Space Grotesk',sans-serif;color:#ff9fc4;margin-top:8px">That doesn't look like a Discord webhook URL</div>
+              </sc-if>
+              <sc-if value="{{ needShareConsent }}" hint-placeholder-val="{{ false }}">
+                <label style="display:flex;gap:10px;align-items:flex-start;margin-top:10px;cursor:pointer">
+                  <input type="checkbox" checked="{{ shareConsent }}" onChange="{{ toggleConsent }}" style="margin-top:2px;width:16px;height:16px;accent-color:#ffae1a;flex:none">
+                  <span style="font:400 12px/1.5 'Space Grotesk',sans-serif;color:rgba(255,240,220,.6)">I understand my drink logs and estimated BAC are health-related data and will be posted to the Discord servers I connect.</span>
+                </label>
+              </sc-if>
+              <sc-if value="{{ consentErr }}" hint-placeholder-val="{{ false }}">
+                <div style="font:400 12px 'Space Grotesk',sans-serif;color:#ff9fc4;margin-top:8px">Check the consent box above to connect a server</div>
               </sc-if>
               <button onClick="{{ addServer }}" style-active="transform:scale(.98)" style="width:100%;margin-top:10px;border:1.5px solid rgba(255,174,26,.7);border-radius:12px;padding:11px;background:rgba(255,174,26,.08);font:600 13px 'Space Grotesk',sans-serif;color:#ffc65e;cursor:pointer">Add server</button>
             </div>
@@ -269,11 +422,102 @@ input::placeholder{color:rgba(255,240,220,.35)}
             <span style="font:600 10px 'Space Grotesk',sans-serif;color:{{ naColor }};letter-spacing:.14em;border:1px solid {{ naBorder }};border-radius:50px;padding:4px 9px">{{ naState }}</span>
           </button>
           <div style="font:400 12px 'Space Grotesk',sans-serif;color:rgba(255,240,220,.4);margin-top:8px">NA drinks only (≤0.5%), water in the glass, BAC hidden</div>
+          <div style="font:700 10.5px 'Space Grotesk',sans-serif;color:#ffae1a;letter-spacing:.22em;text-transform:uppercase;padding:24px 2px 8px">Your data</div>
+          <button onClick="{{ openTrends }}" style-active="transform:scale(.98)" style="width:100%;display:flex;align-items:center;justify-content:space-between;border:1.5px solid rgba(255,255,255,.14);border-radius:14px;padding:13px 15px;background:none;cursor:pointer">
+            <span style="display:flex;align-items:center;gap:9px;font:600 14px 'Space Grotesk',sans-serif;color:#fff3dd"><i class="ph ph-chart-line-up" style="font-size:18px;color:#ffae1a"></i>Trends</span>
+            <span style="font:400 18px 'Space Grotesk',sans-serif;color:rgba(255,240,220,.4)">›</span>
+          </button>
+          <div style="display:flex;gap:9px;margin-top:10px">
+            <button onClick="{{ exportData }}" style-active="transform:scale(.98)" style="flex:1;display:flex;align-items:center;justify-content:center;gap:7px;border:1.5px solid rgba(255,255,255,.16);border-radius:14px;padding:12px;background:none;font:600 13px 'Space Grotesk',sans-serif;color:rgba(255,240,220,.75);cursor:pointer"><i class="ph ph-download-simple" style="font-size:16px"></i>Back up</button>
+            <label style-active="transform:scale(.98)" style="flex:1;display:flex;align-items:center;justify-content:center;gap:7px;border:1.5px solid rgba(255,255,255,.16);border-radius:14px;padding:12px;background:none;font:600 13px 'Space Grotesk',sans-serif;color:rgba(255,240,220,.75);cursor:pointer"><i class="ph ph-upload-simple" style="font-size:16px"></i>Restore<input type="file" accept="application/json,.json" onChange="{{ onImportFile }}" style="display:none"></label>
+          </div>
+          <sc-if value="{{ hasImportMsg }}" hint-placeholder-val="{{ false }}">
+            <div style="font:400 12px 'Space Grotesk',sans-serif;color:#ffc65e;margin-top:8px">{{ importMsg }}</div>
+          </sc-if>
+          <div style="font:400 11.5px/1.5 'Space Grotesk',sans-serif;color:rgba(255,240,220,.35);margin-top:8px">Back up saves a file with your settings, custom drinks, and history. Restore replaces what's on this device.</div>
+          <div style="font:700 10.5px 'Space Grotesk',sans-serif;color:#ffae1a;letter-spacing:.22em;text-transform:uppercase;padding:24px 2px 8px">Privacy &amp; data</div>
+          <button onClick="{{ openPrivacy }}" style-active="transform:scale(.98)" style="width:100%;display:flex;align-items:center;justify-content:space-between;border:1.5px solid rgba(255,255,255,.14);border-radius:14px;padding:13px 15px;background:none;cursor:pointer">
+            <span style="font:600 14px 'Space Grotesk',sans-serif;color:#fff3dd">Consumer health data privacy policy</span>
+            <span style="font:400 18px 'Space Grotesk',sans-serif;color:rgba(255,240,220,.4)">›</span>
+          </button>
+          <button onClick="{{ doWipe }}" style-active="transform:scale(.98)" style="width:100%;margin-top:10px;border:1.5px solid rgba(255,77,141,.5);border-radius:14px;padding:13px 15px;background:none;font:600 13px 'Space Grotesk',sans-serif;color:#ff9fc4;cursor:pointer;text-align:left">{{ wipeLabel }}</button>
+          <div style="font:400 11.5px/1.5 'Space Grotesk',sans-serif;color:rgba(255,240,220,.35);margin-top:8px;padding-bottom:24px">Deletes everything stored by On Tap on this device. Messages already posted to Discord must be deleted in Discord.</div>
         </div>
       </div>
       </sc-if>
 
-      <!-- ════════ SESSION SUMMARY ════════ -->
+      <!-- ════════ PRIVACY POLICY ════════ -->
+      <sc-if value="{{ isPrivacy }}" hint-placeholder-val="{{ false }}">
+      <div data-screen-label="Privacy policy" style="flex:1;min-height:0;display:flex;flex-direction:column;padding:0 26px">
+        <div style="display:flex;align-items:center;gap:10px;margin-top:24px">
+          <button onClick="{{ closePrivacy }}" style="border:none;background:none;font:400 26px 'Space Grotesk',sans-serif;color:#ffae1a;cursor:pointer;padding:0 4px;line-height:1">‹</button>
+          <div style="font:700 15px 'Space Grotesk',sans-serif;color:#fff3dd;letter-spacing:.05em">Consumer health data privacy policy</div>
+        </div>
+        <div style="flex:1;overflow-y:auto;margin-top:14px;padding-bottom:24px;font:400 12.5px/1.65 'Space Grotesk',sans-serif;color:rgba(255,240,220,.72)">
+          <div style="color:rgba(255,240,220,.4);font-size:11.5px">Last updated: July 2026 · Applies to the On Tap app</div>
+          <div style="font:700 12px 'Space Grotesk',sans-serif;color:#ffae1a;letter-spacing:.14em;text-transform:uppercase;margin-top:18px">What this app collects</div>
+          <div style="margin-top:6px">On Tap collects only what you enter: your first name, body weight and body-type setting, the drinks and waters you log, custom drinks you save, session history, and Discord webhook URLs you add. From your drink logs it derives standard-drink counts and a rough estimated blood alcohol concentration (BAC). Drink logs and BAC estimates are consumer health data.</div>
+          <div style="font:700 12px 'Space Grotesk',sans-serif;color:#ffae1a;letter-spacing:.14em;text-transform:uppercase;margin-top:18px">Where it's stored</div>
+          <div style="margin-top:6px">Everything is stored locally in your browser on your device. On Tap has no accounts and keeps no copy of your data on any server. The app's operator cannot see your logs.</div>
+          <div style="font:700 12px 'Space Grotesk',sans-serif;color:#ffae1a;letter-spacing:.14em;text-transform:uppercase;margin-top:18px">What's shared, and when</div>
+          <div style="margin-top:6px">Only with your consent, and only to the Discord servers you connect: when you log a drink, undo one, or post a recap, a message with the drink, counts, and estimated BAC is sent to those servers (optionally with a photo you attach). If the app is configured to send through its relay function, messages pass through it without being stored. Once posted, messages are governed by Discord's own privacy policy. On Tap never sells your data, shows no ads, uses no analytics, and shares with no affiliates or other third parties.</div>
+          <div style="font:700 12px 'Space Grotesk',sans-serif;color:#ffae1a;letter-spacing:.14em;text-transform:uppercase;margin-top:18px">Your rights</div>
+          <div style="margin-top:6px">See your data: it's all visible in the app. Withdraw sharing consent: turn servers off or remove them in Settings. Delete everything: Settings → Delete all app data removes all On Tap data from this device. Messages already posted to Discord must be deleted in Discord. You may also contact the Washington Attorney General with privacy complaints.</div>
+          <div style="font:700 12px 'Space Grotesk',sans-serif;color:#ffae1a;letter-spacing:.14em;text-transform:uppercase;margin-top:18px">Contact</div>
+          <div style="margin-top:6px">Questions or requests about your data: [ADD YOUR CONTACT EMAIL HERE BEFORE SHARING THE APP]</div>
+        </div>
+      </div>
+      </sc-if>
+
+      <!-- ════════ TRENDS ════════ -->
+      <sc-if value="{{ isTrends }}" hint-placeholder-val="{{ false }}">
+      <div data-screen-label="Trends" style="flex:1;min-height:0;display:flex;flex-direction:column;padding:0 26px">
+        <div style="display:flex;align-items:center;gap:10px;margin-top:24px">
+          <button onClick="{{ closeTrends }}" aria-label="Back" style="border:none;background:none;font:400 26px 'Space Grotesk',sans-serif;color:#ffae1a;cursor:pointer;padding:0 4px;line-height:1">‹</button>
+          <div style="font:700 18px 'Space Grotesk',sans-serif;color:#fff3dd;letter-spacing:-0.2px">Your trends</div>
+        </div>
+        <div style="flex:1;overflow-y:auto;margin-top:14px;padding-bottom:24px">
+          <sc-if value="{{ noTrends }}" hint-placeholder-val="{{ false }}">
+            <div style="font:400 13px/1.6 'Space Grotesk',sans-serif;color:rgba(255,240,220,.45);border:1.5px dashed rgba(255,255,255,.15);border-radius:14px;padding:16px">No finished sessions yet. End a session and your weekly and monthly trends will show up here.</div>
+          </sc-if>
+          <sc-if value="{{ hasTrends }}" hint-placeholder-val="{{ true }}">
+          <div style="display:flex;gap:10px">
+            <div style="flex:1;background:rgba(255,255,255,.05);border-radius:14px;padding:14px">
+              <div style="font:700 30px/1 'Space Grotesk',sans-serif;color:#ffc65e">{{ trendStdWeek }}</div>
+              <div style="font:500 10.5px 'Space Grotesk',sans-serif;color:rgba(255,240,220,.5);letter-spacing:.14em;text-transform:uppercase;margin-top:7px">Std drinks · 7d</div>
+            </div>
+            <div style="flex:1;background:rgba(255,255,255,.05);border-radius:14px;padding:14px">
+              <div style="font:700 30px/1 'Space Grotesk',sans-serif;color:#fff3dd">{{ trendStdMonth }}</div>
+              <div style="font:500 10.5px 'Space Grotesk',sans-serif;color:rgba(255,240,220,.5);letter-spacing:.14em;text-transform:uppercase;margin-top:7px">Std drinks · 30d</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:10px">
+            <div style="flex:1;background:rgba(255,255,255,.05);border-radius:14px;padding:14px">
+              <div style="font:700 30px/1 'Space Grotesk',sans-serif;color:#ff9fc4">{{ trendDrinkingDays }}</div>
+              <div style="font:500 10.5px 'Space Grotesk',sans-serif;color:rgba(255,240,220,.5);letter-spacing:.14em;text-transform:uppercase;margin-top:7px">Drinking days · 7d</div>
+            </div>
+            <div style="flex:1;background:rgba(255,255,255,.05);border-radius:14px;padding:14px">
+              <div style="font:700 30px/1 'Space Grotesk',sans-serif;color:#4dd8ff">{{ trendDryDays }}</div>
+              <div style="font:500 10.5px 'Space Grotesk',sans-serif;color:rgba(255,240,220,.5);letter-spacing:.14em;text-transform:uppercase;margin-top:7px">Alcohol-free · 7d</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:10px">
+            <div style="flex:1;background:rgba(255,255,255,.05);border-radius:14px;padding:14px">
+              <div style="font:700 30px/1 'Space Grotesk',sans-serif;color:#fff3dd">{{ trendAvg }}</div>
+              <div style="font:500 10.5px 'Space Grotesk',sans-serif;color:rgba(255,240,220,.5);letter-spacing:.14em;text-transform:uppercase;margin-top:7px">Avg std · night</div>
+            </div>
+            <div style="flex:1;background:rgba(255,255,255,.05);border-radius:14px;padding:14px">
+              <div style="font:700 30px/1 'Space Grotesk',sans-serif;color:#fff3dd">{{ trendNights }}</div>
+              <div style="font:500 10.5px 'Space Grotesk',sans-serif;color:rgba(255,240,220,.5);letter-spacing:.14em;text-transform:uppercase;margin-top:7px">Nights tracked</div>
+            </div>
+          </div>
+          <div style="border:1.5px solid {{ trendGuideBorder }};border-radius:14px;padding:14px;margin-top:14px;font:400 12px/1.6 'Space Grotesk',sans-serif;color:rgba(255,240,220,.7)">{{ trendGuideNote }}</div>
+          <div style="font:400 11px/1.5 'Space Grotesk',sans-serif;color:rgba(255,240,220,.35);margin-top:12px">Guidance from the U.S. NIAAA and Dietary Guidelines. Informational only — not medical advice.</div>
+          </sc-if>
+        </div>
+      </div>
+      </sc-if>
+
       <sc-if value="{{ isSummary }}" hint-placeholder-val="{{ false }}">
       <div data-screen-label="Session summary" style="flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;padding:0 26px">
         <div style="font:400 26px 'Monoton',cursive;color:#ff4d8d;text-shadow:0 0 12px rgba(255,77,141,.85),0 0 38px rgba(255,77,141,.4);margin-top:28px">LAST CALL</div>
@@ -284,12 +528,15 @@ input::placeholder{color:rgba(255,240,220,.35)}
           <div style="text-align:center"><div style="font:700 44px/1 'Space Grotesk',sans-serif;color:#4dd8ff;text-shadow:0 0 18px rgba(77,216,255,.5)">{{ sumWaters }}</div><div style="font:500 10.5px 'Space Grotesk',sans-serif;color:rgba(255,240,220,.55);letter-spacing:.22em;text-transform:uppercase;margin-top:7px">Waters</div></div>
         </div>
         <div style="margin-top:30px;width:100%;border:1.5px solid rgba(255,255,255,.12);border-radius:18px;padding:4px 16px;background:rgba(12,7,20,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.08)"><span style="font:500 13px 'Space Grotesk',sans-serif;color:rgba(255,240,220,.55)">Session</span><span style="font:600 13px 'Space Grotesk',sans-serif;color:#fff3dd">{{ sumTime }}</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.08)"><span style="font:500 13px 'Space Grotesk',sans-serif;color:rgba(255,240,220,.55)">Est. BAC at close</span><span style="font:600 14px 'Space Grotesk',sans-serif;color:#4dd8ff">{{ sumBac }}</span></div>
           <div style="display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.08)"><span style="font:500 13px 'Space Grotesk',sans-serif;color:rgba(255,240,220,.55)">Top pour</span><span style="font:600 14px 'Space Grotesk',sans-serif;color:#ffc65e">{{ sumTop }}</span></div>
           <div style="display:flex;justify-content:space-between;align-items:center;padding:13px 0"><span style="font:500 13px 'Space Grotesk',sans-serif;color:rgba(255,240,220,.55)">Verdict</span><span style="font:600 14px 'Space Grotesk',sans-serif;color:#ff9fc4">{{ sumZone }}</span></div>
         </div>
         <div style="margin-top:auto;width:100%;padding-bottom:26px">
           <button onClick="{{ postRecap }}" style-active="transform:scale(.97);filter:brightness(1.35)" style="width:100%;border:2px solid rgba(255,174,26,.9);border-radius:16px;padding:15px;text-align:center;font:700 14px 'Space Grotesk',sans-serif;color:#ffc65e;letter-spacing:.14em;text-transform:uppercase;box-shadow:0 0 18px rgba(255,174,26,.35),inset 0 0 18px rgba(255,174,26,.12);background:rgba(12,7,20,.45);cursor:pointer">{{ recapLabel }}</button>
           <button onClick="{{ finishSummary }}" style-active="transform:scale(.97)" style="width:100%;margin-top:10px;border:none;background:none;font:600 12px 'Space Grotesk',sans-serif;color:rgba(255,240,220,.55);letter-spacing:.18em;text-transform:uppercase;cursor:pointer;padding:11px">Done</button>
+          <div style="font:400 11.5px/1.55 'Space Grotesk',sans-serif;color:rgba(255,159,196,.6);text-align:center;margin-top:6px;padding:0 6px">BAC is a rough estimate and can't tell you you're safe to drive — if you've been drinking, don't. Grab water, and get a ride or a designated driver home.</div>
         </div>
       </div>
       </sc-if>
@@ -336,6 +583,16 @@ input::placeholder{color:rgba(255,240,220,.35)}
 class Component extends DCLogic {
   state = {
     screen: 'setup',
+    lastSeen: 0,         // last open time, for the away-splash
+    ageOk: false,        // 21+ self-attestation (persisted)
+    ageDenied: false,
+    shareConsent: false, // explicit consent to post health data to Discord (persisted)
+    consentErr: false,
+    privacyReturn: null, // screen to return to when closing the policy
+    confirmWipe: false,
+    showDisclaimer: false,   // per-session drink-and-drive acknowledgment
+    disclaimerAck: false,
+    disclaimerErr: false,
     setupName: '',
     setupHook: '',
     servers: [],         // [{ label, hook, on }] — every drink/recap posts to all enabled hooks
@@ -362,6 +619,15 @@ class Component extends DCLogic {
     waters: 0,
     photoNext: false,
     naMode: false,
+    weightUnit: 'lb',    // 'lb' | 'kg' display toggle (weight always stored as lb)
+    ddContact: '',       // optional designated-driver contact (persisted)
+    limitType: 'none',   // 'none' | 'drinks' | 'bac' — per-session pre-commit target
+    limitVal: '',
+    nudged05: false,     // per-session: crossed ~0.05
+    nudged08: false,     // per-session: crossed ~0.08
+    nudgedLimit: false,  // per-session: hit the chosen limit
+    nudge: null,         // transient safety-nudge banner text
+    importMsg: null,     // backup/restore feedback
     summary: null,
     summaryPosted: false,
     history: []
@@ -416,11 +682,105 @@ class Component extends DCLogic {
     return vol * (d.abv / 100) / 0.6;
   }
 
+  // One source of truth for session stats — the UI, the live Discord posts,
+  // and the recap must all quote the same numbers. Widmark: BAC% = alcohol
+  // grams / (body grams × r) × 100, minus ~0.015%/h metabolic decay.
+  _stats() {
+    const s = this.state;
+    const total = s.session.reduce((a, d) => a + d.count, 0);
+    const totalStd = s.session.reduce((a, d) => a + d.count * (d.std || 1), 0);
+    const hours = s.sessionStart ? (Date.now() - s.sessionStart) / 3600000 : 0;
+    const bodyG = (parseFloat(s.weightLb) || 180) * 453.592;
+    const bac = Math.max(0, (totalStd * 14) / (bodyG * s.bodyR) * 100 - 0.015 * hours);
+    return { total: total, totalStd: totalStd, hours: hours, bac: bac };
+  }
+
+  // '7:42 PM'
+  _fmtClock(ts) {
+    return new Date(ts).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+  }
+
+  // '3h 33m' / '48m'
+  _fmtDur(ms) {
+    const m = Math.max(1, Math.round(ms / 60000));
+    return m >= 60 ? Math.floor(m / 60) + 'h ' + (m % 60) + 'm' : m + 'm';
+  }
+
+  // light haptic feedback where supported (mobile). No-op elsewhere.
+  _buzz(pattern) { try { if (typeof navigator !== 'undefined' && navigator.vibrate) navigator.vibrate(pattern); } catch (e) {} }
+
+  // remove one of a specific logged drink (not just the last) — for fixing a
+  // mislogged pour mid-session. Posts a correction so Discord stays accurate.
+  _removeOne(name, size) {
+    this._buzz(15);
+    const sz = size || '';
+    this.setState(st => ({
+      session: st.session
+        .map(d => (d.name === name && (d.size || '') === sz) ? { name: d.name, emoji: d.emoji, count: d.count - 1, std: d.std, size: d.size, abv: d.abv } : d)
+        .filter(d => d.count > 0),
+      toast: { text: 'Removed ' + name + (sz ? ' · ' + sz : ''), kind: 'edit' }
+    }));
+    clearTimeout(this._toastT);
+    this._toastT = setTimeout(() => this.setState({ toast: null }), 4500);
+    const uname = (this.state.userName || 'Alex').trim() || 'Alex';
+    const left = this.state.session.reduce((a, d) => a + d.count, 0);
+    this._postToDiscord('✏️ ' + uname + ' fixed the tab — removed a ' + name + ' — ' + left + ' tonight · ' + this._statsTail()).catch(() => {});
+  }
+
+  // time the estimate returns to ~0, at the textbook -0.015%/hr elimination rate
+  _soberBy() {
+    const st = this._stats();
+    if (st.bac <= 0) return null;
+    const hours = st.bac / 0.015;
+    return { hours: hours, at: Date.now() + hours * 3600000 };
+  }
+
+  // weekly / monthly rollups from the structured history entries
+  _trends() {
+    const h = (this.state.history || []).filter(e => e && typeof e.std === 'number' && e.when);
+    const now = Date.now(), DAY = 86400000;
+    const inLast = d => h.filter(e => now - e.when < d * DAY);
+    const week = inLast(7), month = inLast(30);
+    const sum = (arr, k) => arr.reduce((a, e) => a + (e[k] || 0), 0);
+    const daysWithDrinks = arr => new Set(arr.filter(e => (e.drinks || 0) > 0).map(e => new Date(e.when).toDateString())).size;
+    const drinkingDays7 = daysWithDrinks(week);
+    return {
+      nights: h.length,
+      stdWeek: Math.round(sum(week, 'std') * 10) / 10,
+      stdMonth: Math.round(sum(month, 'std') * 10) / 10,
+      drinkingDays7: drinkingDays7,
+      dryDays7: Math.max(0, 7 - drinkingDays7),
+      avgStd: h.length ? Math.round((sum(h, 'std') / h.length) * 10) / 10 : 0,
+      weekGuide: this.state.bodyR <= 0.55 ? 7 : 14   // NIAAA low-risk weekly ceiling (women/men)
+    };
+  }
+
+  // the stats tail shared by drink posts and undo notices, e.g.
+  // '4.2 std tonight · est. BAC ~0.052%' — or 'stone sober' when nothing's on board
+  _statsTail() {
+    const st = this._stats();
+    if (st.totalStd <= 0) return 'stone sober';
+    return (Math.round(st.totalStd * 10) / 10) + ' std tonight · est. BAC ~' + st.bac.toFixed(3) + '%';
+  }
+
+  // embed color strip + footer note by BAC zone — mirrors the in-app pace colors
+  _zone(totalStd, bac) {
+    if (totalStd <= 0) return { color: 0x4dd8ff, note: 'stone sober' };
+    if (bac >= 0.08) return { color: 0xff4d8d, note: "foam's gone pink — water next, and plan a safe ride home" };
+    if (bac >= 0.05) return { color: 0xffae1a, note: 'pace is rising — maybe a water next' };
+    return { color: 0x4ade80, note: 'pace looks fine' };
+  }
+
+  static SAFE_NOTE = 'BAC is a rough estimate — pace yourself, drink water, and never drive after drinking.';
+
   // POST a message to every enabled Discord server (or one explicit URL for the
-  // setup test). Resolves if at least one server accepted the post; rejects only
-  // when all fail. Optionally attaches a photo: multipart straight to Discord,
-  // or base64 JSON through the Netlify proxy (which rebuilds the multipart).
-  _postToDiscord(content, urlOverride, photoBlob) {
+  // setup test). msg is a string (plain content) or { embed, content, fallback } —
+  // if an embed post is rejected, the same target gets one retry as plain text
+  // using `fallback`, so a malformed embed can never silence the channel.
+  // Resolves if at least one server accepted; rejects only when all fail.
+  // Photos: multipart straight to Discord, base64 JSON through the Netlify proxy.
+  _postToDiscord(msg, urlOverride, photoBlob) {
+    const m = typeof msg === 'string' ? { content: msg } : (msg || {});
     const targets = urlOverride
       ? [String(urlOverride).trim()]
       : (this.state.servers || []).filter(sv => sv.on && sv.hook).map(sv => sv.hook.trim());
@@ -432,21 +792,33 @@ class Component extends DCLogic {
       body: JSON.stringify(body)
     }).then(res => { if (!res.ok) throw new Error('discord-status-' + res.status); return res; });
 
-    const one = (url) => {
+    const attempt = (url, body) => {
       if (photoBlob && !url.startsWith('/')) {
-        // direct webhook: Discord accepts multipart with payload_json + files[n]
+        // direct webhook: multipart with payload_json + files[0]; embeds can
+        // reference the upload via image.url = attachment://photo.jpg
         const fd = new FormData();
-        fd.append('payload_json', JSON.stringify({ username: 'BeerBot', content: content }));
+        fd.append('payload_json', JSON.stringify(body));
         fd.append('files[0]', photoBlob, 'photo.jpg');
         return fetch(url, { method: 'POST', body: fd })
           .then(res => { if (!res.ok) throw new Error('discord-status-' + res.status); return res; });
       }
       if (photoBlob && url.startsWith('/')) {
-        // proxy path: functions can't take multipart easily — ship base64 JSON
         return this._blobToB64(photoBlob).then(b64 =>
-          sendJson(url, { username: 'BeerBot', content: content, photo: { name: 'photo.jpg', type: photoBlob.type || 'image/jpeg', data: b64 } }));
+          sendJson(url, Object.assign({}, body, { photo: { name: 'photo.jpg', type: photoBlob.type || 'image/jpeg', data: b64 } })));
       }
-      return sendJson(url, { username: 'BeerBot', content: content });
+      return sendJson(url, body);
+    };
+
+    const one = (url) => {
+      const primary = { username: 'BeerBot' };
+      if (m.content) primary.content = m.content;
+      if (m.embed) primary.embeds = [m.embed];
+      return attempt(url, primary).catch(err => {
+        if (m.embed && m.fallback) {
+          return attempt(url, { username: 'BeerBot', content: m.fallback });
+        }
+        throw err;
+      });
     };
 
     return Promise.allSettled(targets.map(one)).then(results => {
@@ -493,6 +865,9 @@ class Component extends DCLogic {
     try {
       localStorage.setItem('ontap_v1', JSON.stringify({
         servers: s.servers, myDrinks: s.myDrinks,
+        ageOk: s.ageOk, shareConsent: s.shareConsent, lastSeen: s.lastSeen,
+        weightUnit: s.weightUnit, ddContact: s.ddContact,
+        limitType: s.limitType, limitVal: s.limitVal,
         userName: s.userName, weightLb: s.weightLb, bodyR: s.bodyR,
         naMode: s.naMode, history: s.history, configured: s.configured,
         session: s.session, waters: s.waters, postedCount: s.postedCount,
@@ -504,6 +879,19 @@ class Component extends DCLogic {
   setState(update, cb) {
     super.setState(update, cb);
     this._persist();
+  }
+
+  // splash auto-dismiss: play the intro, then move to the resolved screen.
+  // Tapping the splash calls _advanceSplash directly for an instant skip.
+  _armSplashTimer() {
+    if (this._splashArmed) return;
+    this._splashArmed = true;
+    this._splashT = setTimeout(() => this._advanceSplash(), 2800);
+  }
+  _advanceSplash() {
+    clearTimeout(this._splashT);
+    this._splashArmed = false;
+    if (this.state.screen === 'splash') this.setState({ screen: this._splashTarget || 'home' });
   }
 
   componentDidMount() {
@@ -524,32 +912,59 @@ class Component extends DCLogic {
       const servers = saved
         ? (saved.servers || (saved.hook ? [{ label: 'The Boys', hook: saved.hook, on: true }] : []))
         : [];
-      if (saved && servers.length) {
+      const now = Date.now();
+      const AWAY_MS = 8 * 3600000;              // show the splash again after ~8h away
+      const firstOpen = !saved || !saved.configured;
+      const away = (saved && saved.lastSeen) ? now - saved.lastSeen : Infinity;
+      if (saved && (servers.length || saved.configured)) {
         const FRESH = 12 * 3600000; // resume a session only if it started <12h ago
         const live = saved.sessionStart && (Date.now() - saved.sessionStart < FRESH) && (saved.session || []).length + (saved.waters || 0) > 0;
-        this.setState({
+        const restore = {
           servers: servers,
           myDrinks: saved.myDrinks || [],
-          setupHook: servers[0].hook,
+          ageOk: true,
+          lastSeen: now,
+          // pre-consent-era users already posting keep working; withdrawing is one tap in settings
+          shareConsent: !!saved.shareConsent || servers.length > 0,
+          setupHook: servers.length ? servers[0].hook : '',
           configured: true,
           userName: saved.userName || 'Alex',
           weightLb: saved.weightLb || '180',
+          weightUnit: saved.weightUnit || 'lb',
+          ddContact: saved.ddContact || '',
           bodyR: saved.bodyR || 0.68,
           naMode: !!saved.naMode,
           history: saved.history || [],
           session: live ? saved.session : [],
           waters: live ? saved.waters || 0 : 0,
           postedCount: live ? saved.postedCount || 0 : 0,
-          sessionStart: live ? saved.sessionStart : null,
-          screen: live ? 'tracker' : 'home'
-        });
+          sessionStart: live ? saved.sessionStart : null
+        };
+        const landing = live ? 'tracker' : (saved.ageOk ? 'home' : 'setup');
+        // splash on first open or after a while away — but never interrupt a live session
+        const splash = (firstOpen || away > AWAY_MS) && landing !== 'tracker';
+        this._splashTarget = landing;
+        if (splash) this._armSplashTimer();
+        if (saved.ageOk) {
+          this.setState(Object.assign({}, restore, { screen: splash ? 'splash' : landing }));
+        } else {
+          // returning user from a pre-gate build: hold their state behind the
+          // 21+ screen; attesting applies it and they land exactly where they were
+          this._savedRestore = Object.assign({}, restore, { screen: landing === 'setup' ? 'home' : landing });
+          this.setState({ lastSeen: now, screen: splash ? 'splash' : 'setup' });
+        }
+      } else {
+        // first ever open — nothing saved
+        this._splashTarget = 'setup';
+        this._armSplashTimer();
+        this.setState({ lastSeen: now, screen: 'splash' });
       }
     }
 
     // BAC decays with time — refresh the estimate every 30s
     this._tick = setInterval(() => this.forceUpdate(), 30000);
     // load the full 2,350-drink database extracted from the original app
-    import('./drinks-db.js').then(m => {
+    (typeof window !== 'undefined' && window.__DRINKS_DB ? Promise.resolve({ default: window.__DRINKS_DB }) : import('./drinks-db.js')).then(m => {
       const POP = new Set(['Budweiser', 'Bud Light', 'Coors Light', 'Miller Lite', 'Michelob Ultra', 'Pabst Blue Ribbon', 'Rainier', 'Corona Extra', 'Corona Light', 'Modelo Especial', 'Dos Equis Lager', 'Heineken', 'Stella Artois', 'Guinness Draught', 'Guinness', 'Blue Moon Belgian White', 'Sierra Nevada Pale Ale', 'Deschutes Fresh Squeezed IPA', 'White Claw Black Cherry', 'White Claw Mango', 'Truly Wild Berry', 'High Noon Pineapple', 'Margarita', 'Old Fashioned', 'Espresso Martini', 'Mojito', 'Moscow Mule', 'Negroni', 'Aperol Spritz', "Tito's Handmade Vodka", 'Grey Goose', 'Jameson Irish Whiskey', "Jack Daniel's Old No. 7", 'Fireball Cinnamon Whisky', "Maker's Mark", 'Bulleit Bourbon', 'Casamigos Blanco', 'Don Julio Blanco', 'Hennessy VS', 'Jinro Chamisul Fresh', 'Josh Cellars Cabernet Sauvignon', 'Barefoot Pinot Grigio', 'La Marca Prosecco', 'Angry Orchard Crisp Apple', "Mike's Hard Lemonade", 'Kahlúa']);
       this._full = m.default.map(d => ({ name: d.name, emoji: d.icon, abv: d.abv, pop: POP.has(d.name) }));
       // the source DB carries 11 exact-duplicate rows (e.g. Jägermeister twice) —
@@ -594,14 +1009,15 @@ class Component extends DCLogic {
   }
   componentWillUnmount() { clearInterval(this._tick); }
 
-  _add(name, emoji, std, size) {
+  _add(name, emoji, std, size, abv) {
+    this._buzz(15);
     const key = d => d.name + '|' + (d.size || '');
     const me = { name: name, size: size || '' };
     this.setState(s => {
       const exists = s.session.some(d => key(d) === key(me));
       const session = exists
-        ? s.session.map(d => key(d) === key(me) ? { name: d.name, emoji: d.emoji, count: d.count + 1, std: d.std, size: d.size } : d)
-        : s.session.concat([{ name: name, emoji: emoji, count: 1, std: std, size: me.size }]);
+        ? s.session.map(d => key(d) === key(me) ? { name: d.name, emoji: d.emoji, count: d.count + 1, std: d.std, size: d.size, abv: d.abv != null ? d.abv : abv } : d)
+        : s.session.concat([{ name: name, emoji: emoji, count: 1, std: std, size: me.size, abv: abv }]);
       return {
         session: session, screen: 'tracker', query: '', pending: null,
         toast: { text: 'Logged ' + name + (size ? ' · ' + size : ''), kind: 'drink', name: name, size: size || '' }
@@ -609,18 +1025,66 @@ class Component extends DCLogic {
     });
     clearTimeout(this._toastT);
     this._toastT = setTimeout(() => this.setState({ toast: null }), 4500);
+    this._checkNudges();
 
-    // Live-post the drink to #beer-bot. Fire-and-forget: a failed post must not
-    // break logging. NOTE: this runtime's setState applies synchronously, so
-    // state.session already includes this drink — no +1 here.
+    // Live-post the drink as a zone-colored embed. Fire-and-forget: a failed
+    // post must not break logging, and a rejected embed falls back to plain
+    // text. NOTE: this runtime's setState applies synchronously, so
+    // state.session already includes this drink — stats read post-update.
     const uname = (this.state.userName || 'Alex').trim() || 'Alex';
-    const newTotal = this.state.session.reduce((a, d) => a + d.count, 0);
+    const st = this._stats();
+    const zone = this._zone(st.totalStd, st.bac);
     const withPhoto = this.state.photoNext;
     const photoBlob = withPhoto ? this._photoBlob : null;
     if (withPhoto) { this._photoBlob = null; this.setState({ photoNext: false }); } // photo applies to one drink
-    this._postToDiscord('🍻 ' + uname + ' logged ' + name + (size ? ' (' + size + ')' : '') + ' — drink #' + newTotal + ' tonight' + (withPhoto ? ' 📷' : ''), null, photoBlob)
-      .then(() => this.setState(st => ({ postedCount: st.postedCount + 1 })))
+    const embed = {
+      color: zone.color,
+      author: { name: uname },
+      title: emoji + ' ' + name + (size ? ' · ' + size : ''),
+      description: 'Drink #' + st.total + ' tonight' + (withPhoto ? ' 📷' : ''),
+      fields: (abv != null ? [{ name: 'ABV', value: abv + '%', inline: true }] : []).concat([
+        { name: 'This pour', value: (Math.round(std * 10) / 10) + ' std', inline: true },
+        { name: 'Tonight', value: (Math.round(st.totalStd * 10) / 10) + ' std', inline: true }
+      ]).concat(st.totalStd > 0 ? [{ name: 'Est. BAC', value: '~' + st.bac.toFixed(3) + '%', inline: true }] : []),
+      footer: { text: 'On Tap · ' + zone.note },
+      timestamp: new Date().toISOString()
+    };
+    if (photoBlob) embed.image = { url: 'attachment://photo.jpg' };
+    const fallback = '🍻 ' + uname + ' logged ' + name + (size ? ' (' + size + ')' : '') + ' — drink #' + st.total + ' tonight' + (withPhoto ? ' 📷' : '')
+      + '\n' + (abv != null ? abv + '% ABV · ' : '') + (Math.round(std * 10) / 10) + ' std this pour · ' + this._statsTail();
+    this._postToDiscord({ embed: embed, fallback: fallback }, null, photoBlob)
+      .then(() => this.setState(stt => ({ postedCount: stt.postedCount + 1 })))
       .catch(() => {});
+  }
+
+  // fire a one-time banner (and stronger buzz) when the estimate crosses a
+  // safety threshold or the night's pre-committed limit. Flags reset per session.
+  _checkNudges() {
+    const s = this.state;
+    if (s.naMode) return;
+    const st = this._stats();
+    const patch = {};
+    let msg = null;
+    const lv = parseFloat(s.limitVal);
+    if (s.limitType === 'drinks' && lv > 0 && st.total >= lv && !s.nudgedLimit) {
+      msg = "That's your " + lv + "-drink limit for tonight. Nice pacing — maybe switch to water or call it here.";
+      patch.nudgedLimit = true;
+    } else if (s.limitType === 'bac' && lv > 0 && st.bac >= lv && !s.nudgedLimit) {
+      msg = 'You’ve reached your BAC target of ~' + lv.toFixed(3) + '%. Ease off — water and time from here.';
+      patch.nudgedLimit = true;
+    } else if (st.bac >= 0.08 && !s.nudged08) {
+      msg = 'Past ~0.08% — over the legal driving limit in every U.S. state. Do not drive. Water, and line up a safe ride home.';
+      patch.nudged08 = true; patch.nudged05 = true;
+    } else if (st.bac >= 0.05 && !s.nudged05) {
+      msg = 'Pace is picking up (~0.05%). A water before the next round is a good idea.';
+      patch.nudged05 = true;
+    }
+    if (!msg) return;
+    this._buzz([50, 60, 50]);
+    patch.nudge = msg;
+    this.setState(patch);
+    clearTimeout(this._nudgeT);
+    this._nudgeT = setTimeout(() => this.setState({ nudge: null }), 9000);
   }
 
   renderVals() {
@@ -643,11 +1107,10 @@ class Component extends DCLogic {
       return { name: d.name, meta: (d.mine ? 'Mine · ' : d.local ? 'PNW · ' : '') + d.abv + '%', icon: ic.cls, iconColor: ic.color, pick: () => this.setState({ pending: { name: d.name, emoji: d.emoji, abv: d.abv } }) };
     };
 
-    // ── standard drinks + Widmark BAC estimate ──
-    const totalStd = s.session.reduce((a, d) => a + d.count * (d.std || 1), 0);
-    const hours = s.sessionStart ? (Date.now() - s.sessionStart) / 3600000 : 0;
-    const bodyG = (parseFloat(s.weightLb) || 180) * 453.592;
-    const bac = Math.max(0, (totalStd * 14) / (bodyG * s.bodyR) * 100 - 0.015 * hours);
+    // ── standard drinks + Widmark BAC estimate (shared with Discord posts) ──
+    const stats = this._stats();
+    const totalStd = stats.totalStd;
+    const bac = stats.bac;
     const bacColor = bac >= 0.08 ? '#ff4d8d' : (bac >= 0.05 ? '#ffae1a' : '#4ade80');
 
     // ── pour-size options for the pending drink ──
@@ -714,24 +1177,101 @@ class Component extends DCLogic {
       undoLast: () => {
         const t = this.state.toast;
         if (!t) return;
+        this._buzz(15);
         clearTimeout(this._toastT);
         if (t.kind === 'water') this.setState(st => ({ waters: Math.max(0, st.waters - 1), toast: null }));
         else {
           this.setState(st => ({
             toast: null,
             session: st.session
-              .map(d => (d.name === t.name && (d.size || '') === (t.size || '')) ? { name: d.name, emoji: d.emoji, count: d.count - 1, std: d.std, size: d.size } : d)
+              .map(d => (d.name === t.name && (d.size || '') === (t.size || '')) ? { name: d.name, emoji: d.emoji, count: d.count - 1, std: d.std, size: d.size, abv: d.abv } : d)
               .filter(d => d.count > 0)
           }));
           // the drink already hit the channel — post a correction so Discord matches reality
           const uname = (this.state.userName || 'Alex').trim() || 'Alex';
           const left = this.state.session.reduce((a, d) => a + d.count, 0);
-          this._postToDiscord('↩️ ' + uname + ' scratched that last ' + t.name + ' — ' + left + ' tonight').catch(() => {});
+          this._postToDiscord('↩️ ' + uname + ' scratched that last ' + t.name + ' — ' + left + ' tonight · ' + this._statsTail()).catch(() => {});
         }
       },
       rideWarn: !s.naMode && bac >= 0.08,
+      // ── safety nudge banner ──
+      hasNudge: !!s.nudge,
+      nudgeText: s.nudge || '',
+      // ── "sober by" projection ──
+      showSober: !s.naMode && bac > 0,
+      soberBy: (() => {
+        const sb = this._soberBy();
+        if (!sb) return '';
+        return 'Sober around ' + this._fmtClock(sb.at) + ' · ~' + this._fmtDur(sb.hours * 3600000) + ' at rest';
+      })(),
+      // ── pre-commit limit progress ──
+      hasLimit: s.limitType !== 'none',
+      limitProgress: (() => {
+        const lv = parseFloat(s.limitVal) || 0;
+        if (s.limitType === 'drinks') return total + ' of ' + lv + ' drink' + (lv === 1 ? '' : 's') + ' tonight';
+        if (s.limitType === 'bac') return 'BAC ~' + bac.toFixed(3) + '% · target ' + lv.toFixed(3) + '%';
+        return '';
+      })(),
+      limitColor: (() => {
+        const lv = parseFloat(s.limitVal) || 0;
+        const over = (s.limitType === 'drinks' && total >= lv) || (s.limitType === 'bac' && bac >= lv);
+        return over ? '#ff9fc4' : 'rgba(255,240,220,.55)';
+      })(),
+      // ── get-home-safe: saved designated-driver contact ──
+      hasDd: !!(s.ddContact && s.ddContact.trim()),
+      ddLabel: (s.ddContact || '').trim(),
+      ddHref: 'tel:' + (s.ddContact || '').replace(/[^0-9+]/g, ''),
       previewText: pend ? ('🍻 ' + ((s.userName || 'Alex').trim() || 'Alex') + ' logged ' + pend.name + ' — drink #' + (total + 1) + ' tonight' + (s.photoNext ? ' 📷' : '')) : '',
       isSetup: s.screen === 'setup',
+      isSplash: s.screen === 'splash',
+      splashTag: s.configured ? 'welcome back' : 'your night · on the record',
+      advanceSplash: () => this._advanceSplash(),
+      needsAgeGate: s.screen === 'setup' && !s.ageOk,
+      showSetupForm: s.screen === 'setup' && s.ageOk,
+      ageDenied: s.ageDenied,
+      attestAge: () => {
+        if (this._savedRestore) {
+          const r = this._savedRestore;
+          this._savedRestore = null;
+          this.setState(Object.assign({}, r, { ageOk: true, ageDenied: false }));
+        } else {
+          this.setState({ ageOk: true, ageDenied: false });
+        }
+      },
+      denyAge: () => this.setState({ ageDenied: true }),
+      shareConsent: s.shareConsent,
+      toggleConsent: e => this.setState({ shareConsent: !!e.target.checked, consentErr: false }),
+      consentErr: s.consentErr,
+      isPrivacy: s.screen === 'privacy',
+      openPrivacy: () => this.setState({ screen: 'privacy', privacyReturn: this.state.screen }),
+      closePrivacy: () => this.setState({ screen: this.state.privacyReturn || 'setup', privacyReturn: null }),
+      wipeLabel: s.confirmWipe ? 'Tap again to erase everything' : 'Delete all app data',
+      doWipe: () => {
+        if (!this.state.confirmWipe) {
+          this.setState({ confirmWipe: true });
+          clearTimeout(this._wipeT);
+          this._wipeT = setTimeout(() => this.setState({ confirmWipe: false }), 5000);
+          return;
+        }
+        clearTimeout(this._wipeT);
+        try {
+          localStorage.removeItem('ontap_v1');
+          localStorage.removeItem('ontap_hook');
+          localStorage.removeItem('ontap_name');
+        } catch (e) {}
+        this._photoBlob = null;
+        this._savedRestore = null;
+        this.setState({
+          screen: 'setup', ageOk: false, ageDenied: false, shareConsent: false, consentErr: false,
+          privacyReturn: null, confirmWipe: false, setupName: '', setupHook: '',
+          servers: [], myDrinks: [], showAddServer: false, newServerLabel: '', newServerHook: '', serverErr: false,
+          showAddDrink: false, newDrinkName: '', newDrinkAbv: '', newDrinkType: '🍺',
+          configured: false, testState: false, toast: null, session: [], postedCount: 0,
+          query: '', userName: 'Alex', weightLb: '180', bodyR: 0.68, sessionStart: null,
+          pending: null, waters: 0, photoNext: false, naMode: false, summary: null,
+          summaryPosted: false, history: []
+        });
+      },
       setupName: s.setupName,
       onSetupName: e => this.setState({ setupName: e.target.value }),
       setupHook: s.setupHook,
@@ -758,10 +1298,17 @@ class Component extends DCLogic {
         const url = (this.state.setupHook || '').trim();
         const name = this.state.setupName.trim() || 'Alex';
         const valid = /^https:\/\/(ptb\.|canary\.)?discord(app)?\.com\/api\/webhooks\//.test(url) || url.startsWith('/');
+        // posting health data to Discord requires the explicit consent box;
+        // with no webhook the app is a private tracker and no consent is needed
+        if (valid && url && !this.state.shareConsent) {
+          this.setState({ consentErr: true });
+          return;
+        }
         this.setState({
           configured: true,
+          consentErr: false,
           userName: name,
-          servers: valid ? [{ label: 'The Boys', hook: url, on: true }] : [],
+          servers: valid && url ? [{ label: 'The Boys', hook: url, on: true }] : [],
           screen: 'home'
         });
       },
@@ -792,6 +1339,12 @@ class Component extends DCLogic {
       sumWaters: s.summary ? s.summary.waters : 0,
       sumTop: s.summary ? s.summary.top : '—',
       sumZone: s.summary ? s.summary.zone : '',
+      sumTime: (s.summary && s.summary.start)
+        ? this._fmtClock(s.summary.start) + ' – ' + this._fmtClock(s.summary.when) + ' · ' + this._fmtDur(s.summary.dur || 0)
+        : '—',
+      sumBac: (s.summary && s.summary.bac != null && s.summary.std > 0)
+        ? '~' + s.summary.bac.toFixed(3) + '%' + (s.summary.pace ? ' · ' + s.summary.pace + ' std/hr' : '')
+        : 'stone sober',
       recapLabel: s.summaryPosted === true ? 'Recap posted ✓'
         : s.summaryPosted === 'sending' ? 'Posting…'
         : s.summaryPosted === 'error' ? 'Post failed — tap to retry'
@@ -800,11 +1353,38 @@ class Component extends DCLogic {
         const sm = this.state.summary;
         if (!sm || this.state.summaryPosted === 'sending') return;
         const name = (this.state.userName || 'Alex').trim() || 'Alex';
-        const msg = '📋 ' + name + "'s last call — " + sm.total + ' drink' + (sm.total === 1 ? '' : 's')
-          + ' · ' + sm.std + ' std · ' + sm.waters + ' water' + (sm.waters === 1 ? '' : 's')
-          + ' · top pour: ' + sm.top + ' · ' + sm.zone;
+        const zone = this._zone(sm.std, sm.bac || 0);
+        const fields = [];
+        if (sm.start) {
+          fields.push({ name: 'Session', value: this._fmtClock(sm.start) + ' – ' + this._fmtClock(sm.when), inline: true });
+          fields.push({ name: 'Duration', value: this._fmtDur(sm.dur || 0), inline: true });
+        }
+        fields.push({ name: 'Drinks', value: String(sm.total), inline: true });
+        fields.push({ name: 'Standard', value: sm.std + ' std', inline: true });
+        if (sm.pace) fields.push({ name: 'Pace', value: sm.pace + ' std/hr', inline: true });
+        fields.push({ name: 'Waters', value: String(sm.waters), inline: true });
+        if (sm.bac != null && sm.std > 0) fields.push({ name: 'Est. BAC at close', value: '~' + sm.bac.toFixed(3) + '%', inline: true });
+        fields.push({ name: 'Top pour', value: sm.top, inline: false });
+        const embed = {
+          color: zone.color,
+          title: '📋 ' + name + "'s last call",
+          description: sm.zone ? sm.zone.charAt(0).toUpperCase() + sm.zone.slice(1) : '',
+          fields: fields,
+          footer: { text: 'On Tap · ' + Component.SAFE_NOTE },
+          timestamp: new Date(sm.when || Date.now()).toISOString()
+        };
+        // plain-text fallback if a server rejects the embed
+        const lines = ['📋 ' + name + "'s last call — " + sm.zone];
+        if (sm.start) lines.push('🕐 ' + this._fmtClock(sm.start) + ' – ' + this._fmtClock(sm.when) + ' · ' + this._fmtDur(sm.dur || 0));
+        lines.push('🍻 ' + sm.total + ' drink' + (sm.total === 1 ? '' : 's')
+          + ' · ' + sm.std + ' std'
+          + (sm.pace ? ' · ' + sm.pace + ' std/hr' : '')
+          + ' · top pour: ' + sm.top);
+        lines.push('💧 ' + sm.waters + ' water' + (sm.waters === 1 ? '' : 's')
+          + (sm.bac != null && sm.std > 0 ? ' · est. BAC at close ~' + sm.bac.toFixed(3) + '%' : ''));
+        lines.push(Component.SAFE_NOTE);
         this.setState({ summaryPosted: 'sending' });
-        this._postToDiscord(msg)
+        this._postToDiscord({ embed: embed, fallback: lines.join('\n') })
           .then(() => this.setState({ summaryPosted: true }))
           .catch(() => this.setState({ summaryPosted: 'error' }));
       },
@@ -818,7 +1398,12 @@ class Component extends DCLogic {
         summary: null,
         history: (st.summary && st.summary.total ? [{
           label: new Date(st.summary.when || Date.now()).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }),
-          detail: st.summary.total + (st.summary.total === 1 ? ' drink · ' : ' drinks · ') + st.summary.posts + (st.summary.posts === 1 ? ' post' : ' posts')
+          detail: st.summary.total + (st.summary.total === 1 ? ' drink · ' : ' drinks · ') + st.summary.posts + (st.summary.posts === 1 ? ' post' : ' posts'),
+          when: st.summary.when || Date.now(),
+          std: st.summary.std || 0,
+          drinks: st.summary.total || 0,
+          waters: st.summary.waters || 0,
+          bac: st.summary.bac || 0
         }] : []).concat(st.history)
       })),
       total: total,
@@ -828,18 +1413,22 @@ class Component extends DCLogic {
       hasChips: s.session.length > 0,
       chips: s.session.map(d => {
         const ic = this._iconFor(d.emoji);
-        return { label: d.name + (d.size ? ' · ' + d.size : '') + ' +1', icon: ic.cls, iconColor: ic.color, add: () => this._add(d.name, d.emoji, d.std || 1, d.size) };
+        return {
+          label: d.name + (d.size ? ' · ' + d.size : ''),
+          count: '×' + d.count,
+          icon: ic.cls, iconColor: ic.color,
+          add: () => this._add(d.name, d.emoji, d.std || 1, d.size, d.abv),
+          removeOne: () => this._removeOne(d.name, d.size)
+        };
       }),
       hasPending: !!pend,
       pendingName: pend ? pend.name : '',
-      pourOptions: pourOptions.map(p => ({ label: p.label, meta: p.meta, pick: () => this._add(pend.name, pend.emoji, p.std, p.size) })),
+      pourOptions: pourOptions.map(p => ({ label: p.label, meta: p.meta, pick: () => this._add(pend.name, pend.emoji, p.std, p.size, pend.abv) })),
       cancelPour: () => this.setState({ pending: null }),
       stdLabel: (Math.round(totalStd * 10) / 10) + ' std drinks',
       bacLabel: '~' + bac.toFixed(3) + '%',
       bacColor: bacColor,
       bacBorder: bacColor + '99',
-      weight: String(s.weightLb),
-      onWeight: e => this.setState({ weightLb: e.target.value }),
       setMale: () => this.setState({ bodyR: 0.68 }),
       setFemale: () => this.setState({ bodyR: 0.55 }),
       maleBg: s.bodyR === 0.68 ? 'rgba(255,174,26,.25)' : 'transparent',
@@ -848,9 +1437,6 @@ class Component extends DCLogic {
       femaleColor: s.bodyR === 0.55 ? '#ffc65e' : 'rgba(255,240,220,.5)',
       // footer sits on liquid once the glass is ~2/3 full — switch to dark ink
       footerInk: level > 60 ? '#3a1d02' : 'rgba(255,240,220,.4)',
-
-      // ── live phone clock ── (the 30s BAC tick keeps it fresh)
-      clock: new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AP]M$/i, ''),
 
       // ── Discord servers (Settings) ──
       footerLabel: (() => {
@@ -880,14 +1466,16 @@ class Component extends DCLogic {
       newServerHook: s.newServerHook,
       onNewServerHook: e => this.setState({ newServerHook: e.target.value, serverErr: false }),
       serverErr: s.serverErr,
+      needShareConsent: !s.shareConsent,
       addServer: () => {
         const url = (this.state.newServerHook || '').trim();
         const valid = /^https:\/\/(ptb\.|canary\.)?discord(app)?\.com\/api\/webhooks\//.test(url) || url.startsWith('/');
         if (!valid) { this.setState({ serverErr: true }); return; }
+        if (!this.state.shareConsent) { this.setState({ consentErr: true }); return; }
         const label = (this.state.newServerLabel || '').trim() || ('Server ' + (this.state.servers.length + 1));
         this.setState(st => ({
           servers: st.servers.concat([{ label: label, hook: url, on: true }]),
-          showAddServer: false, newServerLabel: '', newServerHook: '', serverErr: false
+          showAddServer: false, newServerLabel: '', newServerHook: '', serverErr: false, consentErr: false
         }));
       },
 
@@ -937,9 +1525,122 @@ class Component extends DCLogic {
       userName: s.userName,
       onName: e => this.setState({ userName: e.target.value }),
       onSearch: e => this.setState({ query: e.target.value }),
-      startSession: () => { this._photoBlob = null; this.setState({ session: [], postedCount: 0, waters: 0, photoNext: false, screen: 'tracker', sessionStart: Date.now() }); },
+      showDisclaimer: s.showDisclaimer,
+      disclaimerAck: s.disclaimerAck,
+      disclaimerErr: s.disclaimerErr,
+      askDisclaimer: () => this.setState({ showDisclaimer: true, disclaimerAck: false, disclaimerErr: false, limitType: 'none', limitVal: '' }),
+      toggleDisclaimerAck: e => this.setState({ disclaimerAck: !!e.target.checked, disclaimerErr: false }),
+      cancelDisclaimer: () => this.setState({ showDisclaimer: false, disclaimerAck: false, disclaimerErr: false }),
+      confirmStart: () => {
+        if (!this.state.disclaimerAck) { this.setState({ disclaimerErr: true }); return; }
+        this._photoBlob = null;
+        this._buzz(20);
+        this.setState({ showDisclaimer: false, disclaimerAck: false, disclaimerErr: false, session: [], postedCount: 0, waters: 0, photoNext: false, screen: 'tracker', sessionStart: Date.now(), nudged05: false, nudged08: false, nudgedLimit: false, nudge: null });
+      },
+      startSession: () => { this._photoBlob = null; this.setState({ session: [], postedCount: 0, waters: 0, photoNext: false, screen: 'tracker', sessionStart: Date.now(), nudged05: false, nudged08: false, nudgedLimit: false, nudge: null }); },
+
+      // ── pre-commit limit picker (disclaimer screen) ──
+      limitType: s.limitType,
+      setLimitNone: () => this.setState({ limitType: 'none', limitVal: '' }),
+      setLimitDrinks: () => this.setState({ limitType: 'drinks', limitVal: s.limitType === 'drinks' ? s.limitVal : '4' }),
+      setLimitBac: () => this.setState({ limitType: 'bac', limitVal: s.limitType === 'bac' ? s.limitVal : '0.06' }),
+      onLimitVal: e => this.setState({ limitVal: e.target.value }),
+      limitVal: s.limitVal,
+      showLimitInput: s.limitType !== 'none',
+      limitUnit: s.limitType === 'drinks' ? 'drinks' : (s.limitType === 'bac' ? '% BAC ceiling' : ''),
+      limitNoneBg: s.limitType === 'none' ? 'rgba(255,174,26,.22)' : 'transparent',
+      limitNoneColor: s.limitType === 'none' ? '#ffc65e' : 'rgba(255,240,220,.5)',
+      limitDrinksBg: s.limitType === 'drinks' ? 'rgba(255,174,26,.22)' : 'transparent',
+      limitDrinksColor: s.limitType === 'drinks' ? '#ffc65e' : 'rgba(255,240,220,.5)',
+      limitBacBg: s.limitType === 'bac' ? 'rgba(255,174,26,.22)' : 'transparent',
+      limitBacColor: s.limitType === 'bac' ? '#ffc65e' : 'rgba(255,240,220,.5)',
+
+      // ── weight unit toggle (Settings) — always stored as lb internally ──
+      weightUnit: s.weightUnit,
+      weightUnitLabel: s.weightUnit === 'kg' ? 'kg' : 'lbs',
+      weightDisplay: s.weightUnit === 'kg'
+        ? String(Math.round((parseFloat(s.weightLb) || 180) / 2.20462))
+        : String(s.weightLb),
+      onWeight: e => {
+        const n = parseFloat(e.target.value);
+        if (this.state.weightUnit === 'kg') this.setState({ weightLb: isNaN(n) ? '' : String(Math.round(n * 2.20462)) });
+        else this.setState({ weightLb: e.target.value });
+      },
+      setLb: () => this.setState({ weightUnit: 'lb' }),
+      setKg: () => this.setState({ weightUnit: 'kg' }),
+      lbBg: s.weightUnit === 'lb' ? 'rgba(255,174,26,.22)' : 'transparent',
+      lbColor: s.weightUnit === 'lb' ? '#ffc65e' : 'rgba(255,240,220,.5)',
+      kgBg: s.weightUnit === 'kg' ? 'rgba(255,174,26,.22)' : 'transparent',
+      kgColor: s.weightUnit === 'kg' ? '#ffc65e' : 'rgba(255,240,220,.5)',
+
+      // ── designated-driver contact (Settings) ──
+      ddContact: s.ddContact,
+      onDdContact: e => this.setState({ ddContact: e.target.value }),
+
+      // ── backup / restore ──
+      importMsg: s.importMsg,
+      hasImportMsg: !!s.importMsg,
+      exportData: () => {
+        try {
+          const snap = localStorage.getItem('ontap_v1') || '{}';
+          const blob = new Blob([snap], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url; a.download = 'on-tap-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          this.setState({ importMsg: 'Backup downloaded to your device.' });
+        } catch (e) { this.setState({ importMsg: "Couldn't create a backup on this device." }); }
+      },
+      onImportFile: e => {
+        const file = e.target.files && e.target.files[0];
+        e.target.value = '';
+        if (!file) return;
+        const r = new FileReader();
+        r.onload = () => {
+          try {
+            const d = JSON.parse(r.result);
+            if (!d || typeof d !== 'object' || !('servers' in d || 'history' in d || 'configured' in d)) {
+              this.setState({ importMsg: "That file doesn't look like an On Tap backup." });
+              return;
+            }
+            this.setState({
+              servers: d.servers || [], myDrinks: d.myDrinks || [],
+              ageOk: true, shareConsent: !!d.shareConsent || (d.servers || []).length > 0,
+              userName: d.userName || 'Alex', weightLb: d.weightLb || '180', bodyR: d.bodyR || 0.68,
+              weightUnit: d.weightUnit || 'lb', ddContact: d.ddContact || '',
+              naMode: !!d.naMode, history: d.history || [], configured: true,
+              session: [], waters: 0, postedCount: 0, sessionStart: null,
+              importMsg: 'Backup restored.'
+            });
+          } catch (err) { this.setState({ importMsg: "Couldn't read that file." }); }
+        };
+        r.readAsText(file);
+      },
+
+      // ── trends ──
+      openTrends: () => this.setState({ screen: 'trends', trendsReturn: this.state.screen }),
+      closeTrends: () => this.setState({ screen: this.state.trendsReturn || 'home', trendsReturn: null }),
+      isTrends: s.screen === 'trends',
+      trendStdWeek: (() => this._trends().stdWeek)(),
+      trendStdMonth: (() => this._trends().stdMonth)(),
+      trendDrinkingDays: (() => String(this._trends().drinkingDays7))(),
+      trendDryDays: (() => String(this._trends().dryDays7))(),
+      trendAvg: (() => this._trends().avgStd)(),
+      trendNights: (() => String(this._trends().nights))(),
+      trendGuide: (() => this._trends().weekGuide)(),
+      trendGuideNote: (() => {
+        const t = this._trends();
+        return 'U.S. low-risk guidance is about ' + t.weekGuide + ' standard drinks a week or fewer, with several alcohol-free days. This week: ' + t.stdWeek + '.';
+      })(),
+      trendOverGuide: (() => this._trends().stdWeek > this._trends().weekGuide)(),
+      trendGuideBorder: (() => this._trends().stdWeek > this._trends().weekGuide ? 'rgba(255,77,141,.45)' : 'rgba(255,255,255,.12)')(),
+      noTrends: (() => this._trends().nights === 0)(),
+      hasTrends: (() => this._trends().nights > 0)(),
       endSession: () => {
         const top = s.session.slice().sort((a, b) => b.count - a.count)[0];
+        const st = this._stats();
+        const durMs = s.sessionStart ? Date.now() - s.sessionStart : 0;
         this.setState({
           screen: 'summary',
           summaryPosted: false,
@@ -948,7 +1649,12 @@ class Component extends DCLogic {
             std: Math.round(totalStd * 10) / 10,
             waters: s.waters,
             posts: s.postedCount,
+            start: s.sessionStart,
             when: Date.now(),
+            dur: durMs,
+            bac: st.bac,
+            // std-per-hour pace reads as noise for very short sessions
+            pace: durMs >= 30 * 60000 ? Math.round((totalStd / (durMs / 3600000)) * 10) / 10 : null,
             top: top ? top.name : '—',
             zone: s.naMode ? 'stone sober' : (bac >= 0.08 ? 'a big night' : (bac >= 0.05 ? 'a good buzz' : 'kept it chill'))
           }

@@ -50,7 +50,13 @@
       else if (n === 'paused') { c.paused = (v === 'true'); this._pausedExplicit = true; }
       else if (n === 'bg') c.bg = v || 'transparent';
       else if (n === 'tint') c.tint = (v && v !== 'none') ? v : '';
-      if (this._ctx) { this._syncBubbles(); }
+      if (this._ctx) {
+        this._syncBubbles();
+        // when the animation loop is paused (explicitly or via prefers-reduced-motion)
+        // nothing else repaints — snap the displayed level and draw once so the
+        // glass still fills as drinks are logged
+        if (c.paused) { this._disp = c.level; this._draw(); }
+      }
     }
 
     connectedCallback() {
