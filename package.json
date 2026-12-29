@@ -1,0 +1,9 @@
+{
+  "name": "on-tap",
+  "private": true,
+  "scripts": {
+    "test": "node tests/bac.test.js && node tests/fixes.test.js && node tests/harness.js",
+    "test:browser": "node tests/browser.test.js",
+    "build:standalone": "python3 tools/build-standalone.py"
+  }
+}
